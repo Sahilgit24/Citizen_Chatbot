@@ -1,0 +1,49 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "Blood Donor Details fetched successfully",
+  "bloodDonorDetails": [
+    {
+      "bD_Name": "Donor One",
+      "bD_BGType": "O+",
+      "bD_District": "Kolkata",
+      "bD_Mobile": "9000000101"
+    },
+    {
+      "bD_Name": "Donor Two",
+      "bD_BGType": "O+",
+      "bD_District": "Howrah",
+      "bD_Mobile": "9000000102"
+    },
+    {
+      "bD_Name": "Donor Three",
+      "bD_BGType": "A+",
+      "bD_District": "Kolkata",
+      "bD_Mobile": "9000000103"
+    },
+    {
+      "bD_Name": "Donor Four",
+      "bD_BGType": "B+",
+      "bD_District": "North 24 Parganas",
+      "bD_Mobile": "9000000104"
+    },
+    {
+      "bD_Name": "Donor Five",
+      "bD_BGType": "AB-",
+      "bD_District": "Hooghly",
+      "bD_Mobile": "9000000105"
+    },
+    {
+      "bD_Name": "Donor Six",
+      "bD_BGType": "O-",
+      "bD_District": "Kolkata",
+      "bD_Mobile": "9000000106"
+    },
+    {
+      "bD_Name": "Donor Seven",
+      "bD_BGType": "B-",
+      "bD_District": "Nadia",
+      "bD_Mobile": "9000000107"
+    }
+  ]
+}

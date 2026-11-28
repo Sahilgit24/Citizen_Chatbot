@@ -1,0 +1,530 @@
+{
+  "_about": "Answer knowledge base. For each question the chatbot finds the guide (within the matched API) whose examples are closest to the question, then uses it to reframe the API data. To change how an answer reads, edit this file; no code changes are needed. Templates use {field} from each record; 'item' is a list of templates tried in order, and the first whose fields are all present is used. Context fields: {count}, {group}, {citizen_name}. A guide with 'when' (blood_group or near_me) is used only when the question has that, and then wins. A guide with 'reply' and api null answers directly without calling any API (for things the app cannot do yet). 'small_talk' entries answer a message made only of their 'words' (greetings, thanks, help).",
+  "guides": [
+    {
+      "id": "complaint_types",
+      "api": "grievance_types",
+      "examples": [
+        "What complaint types are available?",
+        "What complaints can I raise?",
+        "Show available complaint categories.",
+        "Which issues can I report?",
+        "What complaints are available?",
+        "List of complaint types",
+        "What kind of complaints can I file?",
+        "Complaint categories"
+      ],
+      "intro": "You can raise complaints in these {count} categories:",
+      "item": [
+        "{categoryNameEn}: {issue_names}",
+        "{categoryNameEn}"
+      ],
+      "empty": "No complaint categories are available right now.",
+      "tip": "To raise one, open Complaints in the app and choose the category."
+    },
+    {
+      "id": "cleanliness_issues",
+      "api": "grievance_types",
+      "examples": [
+        "What types of cleanliness issues can I report?",
+        "What cleanliness problems can I complain about?"
+      ],
+      "prepare": "cleanliness_only",
+      "intro": "These cleanliness issues can be reported:",
+      "item": [
+        "{categoryNameEn}: {issue_names}"
+      ],
+      "empty": "No cleanliness issue types are available right now.",
+      "tip": "To report one, open Complaints in the app and choose the issue."
+    },
+    {
+      "id": "report_problem",
+      "api": "grievance_types",
+      "prepare": "match_issue",
+      "intro": "{match_line}You can report it in the app under one of these {count} complaint categories:",
+      "item": [
+        "{categoryNameEn}: {issue_names}",
+        "{categoryNameEn}"
+      ],
+      "empty": "No complaint categories are available right now.",
+      "tip": "To report it, open Complaints in the app and choose the category and issue.",
+      "examples": [
+        "Garbage has not been collected",
+        "Garbage not collected from my street",
+        "Nobody picked up the garbage",
+        "The dustbin is overflowing",
+        "Someone is burning garbage",
+        "The street has not been swept",
+        "The road is dirty",
+        "Dead animal on the road",
+        "The drain is blocked",
+        "Sewage is overflowing",
+        "Open drain on my street",
+        "The public toilet is dirty",
+        "No water in the public toilet",
+        "Street light not working",
+        "There is a pothole on the road",
+        "How do I complain about garbage?",
+        "I want to report a problem in my area",
+        "Kachra nahi uthaya"
+      ]
+    },
+    {
+      "id": "complaint_status",
+      "api": "grievance_status",
+      "examples": [
+        "What is my complaint status?",
+        "Show my complaint status.",
+        "Track my complaint",
+        "Complaint status",
+        "What happened to my complaint?",
+        "Any update on my complaint?"
+      ],
+      "intro": "Here are your {count} complaint(s), latest first:",
+      "item": [
+        "{grievanceId} – {issueName}: {status} (submitted {submittedOn}). {remark}",
+        "{grievanceId} – {issueName}: {status}"
+      ],
+      "empty": "You have no registered complaints."
+    },
+    {
+      "id": "complaint_latest",
+      "api": "grievance_status",
+      "examples": [
+        "What is the status of my latest complaint?",
+        "What happened to my last complaint?",
+        "Show my most recent complaint.",
+        "My last complaint",
+        "Status of my recent complaint"
+      ],
+      "prepare": "latest_only",
+      "intro": "Your latest complaint:",
+      "item": [
+        "{grievanceId} – {issueName}: {status} (submitted {submittedOn}). {remark}",
+        "{grievanceId} – {issueName}: {status}"
+      ],
+      "style": "lines",
+      "empty": "You have no registered complaints."
+    },
+    {
+      "id": "complaint_resolved",
+      "api": "grievance_status",
+      "examples": [
+        "Has my complaint been resolved?",
+        "Is my complaint solved?",
+        "Is my complaint fixed?",
+        "Is my problem solved?",
+        "Is my complaint closed?",
+        "Did anyone fix my complaint?",
+        "Has my issue been resolved?"
+      ],
+      "prepare": "resolution",
+      "intro": "Here is whether your complaints are resolved:",
+      "item": [
+        "{grievanceId} – {issueName}: {resolved_text}. {remark}",
+        "{grievanceId} – {issueName}: {resolved_text}"
+      ],
+      "empty": "You have no registered complaints."
+    },
+    {
+      "id": "complaint_pending",
+      "api": "grievance_status",
+      "examples": [
+        "Is my complaint still pending?",
+        "Which complaints are still open?",
+        "Is anything pending?",
+        "Any pending complaints?",
+        "Is my complaint still open?"
+      ],
+      "prepare": "pending_only",
+      "intro": "These complaints are still pending:",
+      "item": [
+        "{grievanceId} – {issueName}: {status} (submitted {submittedOn}). {remark}",
+        "{grievanceId} – {issueName}: {status}"
+      ],
+      "empty": "Good news: none of your complaints are pending."
+    },
+    {
+      "id": "garbage_vehicles",
+      "api": "garbage_vehicles",
+      "examples": [
+        "Where are the garbage vehicles?",
+        "Where are the collection vehicles right now?",
+        "Show the current garbage vehicle locations.",
+        "Where is my garbage van?",
+        "Where is the nearest garbage van?",
+        "Which garbage vehicle is near me?",
+        "Where is the garbage truck?",
+        "Garbage van location",
+        "When will the garbage vehicle come?",
+        "Garbage",
+        "Garbage collection time",
+        "What time does the garbage vehicle come?"
+      ],
+      "intro": "{count} garbage vehicle(s) are out right now:",
+      "item": [
+        "{vehicleNumber} – {area} ({status})",
+        "{vehicleNumber}"
+      ],
+      "item_fallback": "{count} garbage vehicle record(s) found. The vehicle data format is not documented yet, so details cannot be shown.",
+      "hide_fields": [
+        "driverName",
+        "latitude",
+        "longitude"
+      ],
+      "empty": "No garbage vehicles are out right now."
+    },
+    {
+      "id": "toilets_list",
+      "api": "toilets",
+      "examples": [
+        "Where can I find public toilets?",
+        "Show available public toilet locations.",
+        "How can I find a public toilet?",
+        "Public toilet",
+        "Where is a washroom?",
+        "List of public toilets",
+        "Where can I pee?",
+        "I need a toilet"
+      ],
+      "intro": "Here are {count} public toilets:",
+      "item": [
+        "{toiletName} – {toiletAddress}",
+        "{toiletName}"
+      ],
+      "empty": "No public toilets were found.",
+      "tip": "Ask \"Where is the nearest public toilet?\" to sort them by distance.",
+      "prepare": "filter_place",
+      "place_intro": "Public toilets at the place you asked about:",
+      "place_not_found": "I couldn't find a public toilet at the place you named, so all public toilets are shown."
+    },
+    {
+      "id": "toilets_nearest",
+      "api": "toilets",
+      "examples": [
+        "Where is the nearest public toilet?",
+        "Show public toilets near me.",
+        "Are there any public toilets nearby?",
+        "closest toilet",
+        "Toilet near me",
+        "Nearest washroom"
+      ],
+      "prepare": "sort_by_distance",
+      "intro": "Public toilets, nearest first:",
+      "item": [
+        "{toiletName} – {toiletAddress} ({distance_km} km away)",
+        "{toiletName} – {toiletAddress}",
+        "{toiletName}"
+      ],
+      "no_location": "Your location is not available, so the toilets are not sorted by distance. Allow location access to see the nearest one.",
+      "empty": "No public toilets were found.",
+      "when": "near_me",
+      "place_intro": "Public toilets at the place you asked about:",
+      "place_not_found": "I couldn't find a public toilet at the place you named, so all public toilets are shown."
+    },
+    {
+      "id": "blood_donors_all",
+      "api": "blood_donors",
+      "examples": [
+        "Show registered blood donors.",
+        "Find blood donors.",
+        "Are there registered blood donors?",
+        "Show available blood donors.",
+        "Find a donor for a particular blood group.",
+        "Blood donor list",
+        "Who can donate blood?",
+        "I need a blood donor"
+      ],
+      "prepare": "group_by_blood_group",
+      "intro": "Registered blood donors by blood group ({total} total):",
+      "item": [
+        "{group} ({count}): {names}"
+      ],
+      "hide_fields": [
+        "bD_Mobile",
+        "bD_Email",
+        "bD_Address"
+      ],
+      "empty": "No registered blood donors were found.",
+      "tip": "To filter, ask for a group, for example: Find O+ donors."
+    },
+    {
+      "id": "blood_donors_group",
+      "api": "blood_donors",
+      "examples": [
+        "Find O+ donors",
+        "Show A- blood donors",
+        "Any AB positive donor?",
+        "I need B negative blood"
+      ],
+      "prepare": "filter_blood_group",
+      "intro": "Registered donors with blood group {group}:",
+      "item": [
+        "{bD_Name} ({bD_District})",
+        "{bD_Name}"
+      ],
+      "hide_fields": [
+        "bD_Mobile",
+        "bD_Email",
+        "bD_Address"
+      ],
+      "empty": "No registered donors with blood group {group} were found.",
+      "when": "blood_group"
+    },
+    {
+      "id": "city_info",
+      "api": "city_info",
+      "examples": [
+        "Tell me about the city",
+        "Tell me about my city.",
+        "Show my city information.",
+        "What information is available about my city?",
+        "Give me details about my city.",
+        "City details",
+        "About the city",
+        "City heritage and tourism",
+        "Tell me about Kolkata",
+        "What is famous in the city?",
+        "Famous places in the city",
+        "Tourist places in the city",
+        "History of the city",
+        "Places to visit in the city",
+        "What can I see in the city?",
+        "What is the capital of West Bengal?",
+        "Capital of the state",
+        "Facts about West Bengal",
+        "Which river is the city on?",
+        "What is the city known for?",
+        "Culture and festivals of the city",
+        "Famous food of the city",
+        "Population of the city",
+        "Famous monuments in the city",
+        "What civic services does the city provide?"
+      ],
+      "prepare": "html_to_text",
+      "style": "paragraphs",
+      "item": [
+        "{title}: {text}"
+      ],
+      "empty": "No city information is available right now.",
+      "intro": "{city_intro}"
+    },
+    {
+      "id": "how_to_reach",
+      "api": "how_to_reach",
+      "examples": [
+        "How can I reach the city?",
+        "How can I reach important places?",
+        "How do I reach the municipal office?",
+        "Show me how to reach important city locations.",
+        "How do I come to the city by train?",
+        "How to reach by road, train or air?",
+        "Nearest airport and railway station",
+        "Bus to the city"
+      ],
+      "prepare": "travel_modes",
+      "style": "lines",
+      "item": [
+        "{mode}: {text}"
+      ],
+      "empty": "No travel information is available right now."
+    },
+    {
+      "id": "districts",
+      "api": "district_list",
+      "examples": [
+        "Which districts are covered?",
+        "Show all districts.",
+        "Is Kolkata covered?",
+        "List of districts",
+        "Which districts does the app cover?",
+        "All districts of West Bengal",
+        "Districts in West Bengal"
+      ],
+      "intro": "These {count} districts are covered:",
+      "item": [
+        "{districtName}"
+      ],
+      "empty": "No districts were found."
+    },
+    {
+      "id": "zones",
+      "api": "zone_list",
+      "examples": [
+        "Which zones are there?",
+        "Show the zone list.",
+        "Zone list",
+        "Show wards",
+        "Which zone am I in?"
+      ],
+      "intro": "There are {count} zones:",
+      "item": [
+        "{zoneName}"
+      ],
+      "empty": "No zones were found."
+    },
+    {
+      "id": "app_account",
+      "api": null,
+      "reply": "This chatbot can't help with registering, logging in or passwords yet. Please use the Citizen App's own sign-in screen, or contact your municipality office.",
+      "examples": [
+        "How do I register on the app?",
+        "How do I sign up?",
+        "How do I log in?",
+        "I forgot my password",
+        "OTP not received",
+        "How to create an account"
+      ]
+    },
+    {
+      "id": "payments",
+      "api": null,
+      "reply": "This chatbot can't show or take payments yet, such as property tax or user charges. Please contact your municipality office for payments.",
+      "examples": [
+        "Pay my property tax",
+        "How do I pay my bill?",
+        "What are my user charges?",
+        "SWM user charges",
+        "Pay garbage fee",
+        "How much tax do I owe?"
+      ]
+    },
+    {
+      "id": "notifications",
+      "api": null,
+      "reply": "Notifications are not available in this chatbot yet. Please check the notifications section of the Citizen App.",
+      "examples": [
+        "Show my notifications",
+        "Any new alerts?",
+        "Latest announcements",
+        "Do I have any notifications?"
+      ]
+    },
+    {
+      "id": "collection_history",
+      "api": null,
+      "reply": "This chatbot can't show when garbage was collected from your house yet. You can ask where the garbage vehicles are right now, or report garbage that was not collected.",
+      "examples": [
+        "When was my garbage collected?",
+        "Garbage collection history",
+        "Was garbage collected from my house?",
+        "Collection history of my house"
+      ]
+    },
+    {
+      "id": "citizen_details",
+      "api": null,
+      "reply": "Your personal details (House ID, address, ward) can only be shown to the logged-in citizen. This page has no citizen login yet.",
+      "examples": [
+        "What is my House ID?",
+        "Show my profile",
+        "What is my address in the app?",
+        "Which ward am I registered in?",
+        "My citizen details"
+      ]
+    },
+    {
+      "id": "bookings",
+      "api": null,
+      "reply": "This chatbot can't book tickets or cabs. For general travel information, ask \"How can I reach the city?\"",
+      "examples": [
+        "Book a ticket",
+        "Ticket booking",
+        "Book a cab",
+        "Can I reserve a ticket?",
+        "Book tickets for me"
+      ]
+    }
+  ],
+  "small_talk": [
+    {
+      "id": "greeting",
+      "words": [
+        "hi",
+        "hii",
+        "hiii",
+        "hello",
+        "helo",
+        "hey",
+        "namaste",
+        "namaskar",
+        "nomoskar",
+        "good",
+        "morning",
+        "afternoon",
+        "evening",
+        "sir",
+        "madam",
+        "there",
+        "bot",
+        "bro",
+        "bhai",
+        "dada",
+        "didi",
+        "dude",
+        "buddy",
+        "friend",
+        "ji"
+      ],
+      "reply": "Hello! I can help with complaints, garbage vehicles, public toilets, blood donors, city information, how to reach the city, and districts and zones. What would you like to know?"
+    },
+    {
+      "id": "thanks",
+      "words": [
+        "thank",
+        "thanks",
+        "thankyou",
+        "thx",
+        "ty",
+        "you",
+        "so",
+        "very",
+        "much",
+        "a",
+        "lot",
+        "ok",
+        "okay",
+        "great",
+        "nice",
+        "good",
+        "dhanyavad",
+        "dhanyawad",
+        "dhonnobad",
+        "shukriya",
+        "bye",
+        "goodbye",
+        "see",
+        "later",
+        "bro",
+        "bhai",
+        "dada",
+        "didi",
+        "dude",
+        "buddy",
+        "friend",
+        "ji"
+      ],
+      "reply": "You're welcome! Ask me anything else about your city's services."
+    },
+    {
+      "id": "help",
+      "words": [
+        "help",
+        "what",
+        "can",
+        "you",
+        "do",
+        "menu",
+        "start",
+        "how",
+        "does",
+        "this",
+        "work",
+        "me",
+        "please",
+        "i"
+      ],
+      "reply": "I can answer questions about: complaint categories and your complaint status, where the garbage vehicles are, public toilets near you, registered blood donors, information about your city, how to reach the city, and districts and zones. Try asking \"Where is the nearest public toilet?\""
+    }
+  ]
+}

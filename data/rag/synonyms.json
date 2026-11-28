@@ -1,0 +1,371 @@
+{
+  "_about": "Words a citizen might use, mapped to the word the answer guides use. Add a line here to teach the chatbot a new word (English, Hinglish or a common misspelling). Plurals and small typos are handled automatically.",
+  "complaint": [
+    "complain",
+    "complaints",
+    "complained",
+    "grievance",
+    "grievances",
+    "shikayat",
+    "shikayaat",
+    "problem",
+    "problems",
+    "issue",
+    "issues",
+    "obhijog",
+    "abhijog"
+  ],
+  "type": [
+    "types",
+    "kind",
+    "kinds",
+    "category",
+    "categories",
+    "list",
+    "options",
+    "option",
+    "sort",
+    "variety"
+  ],
+  "status": [
+    "update",
+    "updates",
+    "progress",
+    "track",
+    "tracking",
+    "condition",
+    "stage",
+    "happened"
+  ],
+  "resolved": [
+    "solved",
+    "fixed",
+    "done",
+    "closed",
+    "complete",
+    "completed",
+    "finished",
+    "sorted",
+    "fix",
+    "solve",
+    "resolve"
+  ],
+  "pending": [
+    "open",
+    "waiting",
+    "unresolved",
+    "unsolved",
+    "outstanding",
+    "remaining"
+  ],
+  "latest": [
+    "last",
+    "recent",
+    "newest",
+    "previous"
+  ],
+  "report": [
+    "raise",
+    "file",
+    "lodge",
+    "register",
+    "submit",
+    "make",
+    "post"
+  ],
+  "garbage": [
+    "trash",
+    "waste",
+    "rubbish",
+    "kachra",
+    "kachara",
+    "kooda",
+    "kuda",
+    "refuse",
+    "litter"
+  ],
+  "vehicle": [
+    "van",
+    "vans",
+    "truck",
+    "trucks",
+    "gaadi",
+    "gadi",
+    "gari",
+    "lorry",
+    "vehicles",
+    "tipper"
+  ],
+  "toilet": [
+    "toilets",
+    "washroom",
+    "washrooms",
+    "restroom",
+    "restrooms",
+    "bathroom",
+    "bathrooms",
+    "loo",
+    "lavatory",
+    "urinal",
+    "shauchalay",
+    "sulabh",
+    "wc",
+    "pee",
+    "peeing",
+    "urinate",
+    "urine",
+    "peshab",
+    "pishab",
+    "latrine",
+    "shauchalaya"
+  ],
+  "near": [
+    "nearest",
+    "nearby",
+    "closest",
+    "close",
+    "around",
+    "nearer",
+    "pass",
+    "paas"
+  ],
+  "donor": [
+    "donors",
+    "donate",
+    "donation",
+    "donating"
+  ],
+  "blood": [
+    "rakt",
+    "khoon"
+  ],
+  "city": [
+    "town",
+    "shehar",
+    "sheher",
+    "shahar",
+    "municipality",
+    "kolkata",
+    "calcutta",
+    "kolkatta"
+  ],
+  "reach": [
+    "travel",
+    "route",
+    "routes",
+    "directions",
+    "direction",
+    "commute",
+    "transport",
+    "come",
+    "coming",
+    "go",
+    "going",
+    "visit"
+  ],
+  "district": [
+    "districts",
+    "jila",
+    "zila",
+    "zilla",
+    "jela"
+  ],
+  "zone": [
+    "zones",
+    "ward",
+    "wards",
+    "region",
+    "regions"
+  ],
+  "information": [
+    "info",
+    "details",
+    "detail",
+    "facts",
+    "overview"
+  ],
+  "location": [
+    "locations",
+    "place",
+    "places",
+    "spot",
+    "address"
+  ],
+  "train": [
+    "railway",
+    "rail",
+    "station",
+    "trains"
+  ],
+  "air": [
+    "flight",
+    "flights",
+    "airport",
+    "plane",
+    "fly"
+  ],
+  "road": [
+    "bus",
+    "buses",
+    "car",
+    "drive",
+    "highway"
+  ],
+  "not": [
+    "no",
+    "nahi",
+    "nahin",
+    "nai",
+    "never",
+    "isn",
+    "doesn",
+    "didn",
+    "hasn",
+    "wasn",
+    "aren",
+    "haven"
+  ],
+  "dirty": [
+    "unclean",
+    "filthy",
+    "ganda",
+    "gandi",
+    "gandagi",
+    "smelly",
+    "smell",
+    "stinking",
+    "stink",
+    "messy",
+    "mess"
+  ],
+  "blocked": [
+    "block",
+    "clogged",
+    "clog",
+    "choked",
+    "choke",
+    "jammed",
+    "jam",
+    "stuck"
+  ],
+  "overflow": [
+    "overflowing",
+    "overflowed",
+    "overflows",
+    "spilling",
+    "spill"
+  ],
+  "drain": [
+    "drains",
+    "drainage",
+    "nala",
+    "naala",
+    "nali",
+    "naali",
+    "gutter",
+    "gutters",
+    "sewer",
+    "sewage",
+    "manhole"
+  ],
+  "collected": [
+    "collect",
+    "picked",
+    "pick",
+    "lifted",
+    "cleared",
+    "uthaya",
+    "utha",
+    "uthta",
+    "uthaaya",
+    "removed"
+  ],
+  "famous": [
+    "popular",
+    "known",
+    "attraction",
+    "attractions",
+    "tourist",
+    "tourism",
+    "sightseeing",
+    "heritage",
+    "monument",
+    "monuments"
+  ],
+  "app": [
+    "application",
+    "apps",
+    "website",
+    "portal"
+  ],
+  "login": [
+    "log",
+    "signin",
+    "signup",
+    "sign",
+    "password",
+    "otp",
+    "account"
+  ],
+  "notification": [
+    "notifications",
+    "alert",
+    "alerts",
+    "announcement",
+    "announcements"
+  ],
+  "pay": [
+    "payment",
+    "payments",
+    "paying",
+    "paid",
+    "bill",
+    "bills",
+    "fee",
+    "fees",
+    "charge",
+    "charges"
+  ],
+  "tax": [
+    "taxes"
+  ],
+  "light": [
+    "lights",
+    "streetlight",
+    "streetlights",
+    "lamp",
+    "bulb"
+  ],
+  "pothole": [
+    "potholes",
+    "crater"
+  ],
+  "working": [
+    "work",
+    "works",
+    "broken",
+    "damaged",
+    "faulty"
+  ],
+  "time": [
+    "timing",
+    "timings",
+    "schedule",
+    "timetable"
+  ],
+  "ticket": [
+    "tickets",
+    "booking",
+    "bookings",
+    "book",
+    "reservation",
+    "reserve",
+    "cab",
+    "taxi"
+  ],
+  "fact": [
+    "trivia",
+    "general",
+    "knowledge"
+  ]
+}

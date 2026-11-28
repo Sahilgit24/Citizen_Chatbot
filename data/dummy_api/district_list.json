@@ -1,0 +1,31 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "District List fetched successfully",
+  "districtList": [
+    {
+      "disid": 1,
+      "districtName": "Kolkata"
+    },
+    {
+      "disid": 2,
+      "districtName": "Howrah"
+    },
+    {
+      "disid": 3,
+      "districtName": "North 24 Parganas"
+    },
+    {
+      "disid": 4,
+      "districtName": "South 24 Parganas"
+    },
+    {
+      "disid": 5,
+      "districtName": "Hooghly"
+    },
+    {
+      "disid": 6,
+      "districtName": "Nadia"
+    }
+  ]
+}

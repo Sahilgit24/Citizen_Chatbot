@@ -1,0 +1,31 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "Current vehicles fetched successfully",
+  "data": [
+    {
+      "vehicleNumber": "WB-01-AB-1234",
+      "driverName": "Driver A",
+      "area": "Salt Lake Sector V",
+      "latitude": 22.5726,
+      "longitude": 88.4312,
+      "status": "Collecting"
+    },
+    {
+      "vehicleNumber": "WB-02-CD-5678",
+      "driverName": "Driver B",
+      "area": "Park Street",
+      "latitude": 22.5535,
+      "longitude": 88.352,
+      "status": "On route"
+    },
+    {
+      "vehicleNumber": "WB-03-EF-9012",
+      "driverName": "Driver C",
+      "area": "Howrah Maidan",
+      "latitude": 22.5847,
+      "longitude": 88.3105,
+      "status": "At dumping ground"
+    }
+  ]
+}

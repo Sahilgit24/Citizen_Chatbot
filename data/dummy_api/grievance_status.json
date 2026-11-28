@@ -1,0 +1,21 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "Grievance status fetched successfully",
+  "grievanceList": [
+    {
+      "grievanceId": "GRV-2026-10421",
+      "issueName": "Garbage not collected",
+      "submittedOn": "24-11-2026",
+      "status": "In Progress",
+      "remark": "Assigned to the ward supervisor."
+    },
+    {
+      "grievanceId": "GRV-2026-09877",
+      "issueName": "Blocked drain",
+      "submittedOn": "02-11-2026",
+      "status": "Resolved",
+      "remark": "Drain cleared on 05-11-2026."
+    }
+  ]
+}

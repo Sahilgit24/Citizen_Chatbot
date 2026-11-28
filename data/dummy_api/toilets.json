@@ -1,0 +1,37 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "Toilet Location Details fetched successfully",
+  "toiletLocDetails": [
+    {
+      "toiletName": "Esplanade Public Toilet",
+      "toiletAddress": "Near Metro Gate 2, Esplanade",
+      "latitude": 22.5645,
+      "longitude": 88.351
+    },
+    {
+      "toiletName": "Sealdah Station Toilet",
+      "toiletAddress": "Platform 1 exit, Sealdah",
+      "latitude": 22.5675,
+      "longitude": 88.37
+    },
+    {
+      "toiletName": "Salt Lake City Centre Toilet",
+      "toiletAddress": "DC Block, Sector I, Salt Lake",
+      "latitude": 22.588,
+      "longitude": 88.408
+    },
+    {
+      "toiletName": "Howrah Bus Stand Toilet",
+      "toiletAddress": "Howrah Station Bus Terminus",
+      "latitude": 22.583,
+      "longitude": 88.342
+    },
+    {
+      "toiletName": "Gariahat Market Toilet",
+      "toiletAddress": "Gariahat Road, near flyover",
+      "latitude": 22.519,
+      "longitude": 88.366
+    }
+  ]
+}

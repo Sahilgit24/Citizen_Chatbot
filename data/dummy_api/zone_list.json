@@ -1,0 +1,18 @@
+[
+  {
+    "zoneId": 1,
+    "zoneName": "North Zone"
+  },
+  {
+    "zoneId": 2,
+    "zoneName": "South Zone"
+  },
+  {
+    "zoneId": 3,
+    "zoneName": "East Zone"
+  },
+  {
+    "zoneId": 4,
+    "zoneName": "Central Zone"
+  }
+]

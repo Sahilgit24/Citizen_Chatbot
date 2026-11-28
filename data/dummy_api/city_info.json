@@ -1,0 +1,19 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "City Info fetched successfully",
+  "cityInfoDetails": [
+    {
+      "title": "About the City",
+      "cityinfo": "<p>Kolkata is the capital of West Bengal, on the east bank of the <b>Hooghly River</b>. It is known for its culture, festivals and food.</p>"
+    },
+    {
+      "title": "Heritage",
+      "cityinfo": "<p>Well-known places include the Victoria Memorial, Howrah Bridge, Dakshineswar Temple and the Indian Museum.</p>"
+    },
+    {
+      "title": "Civic Services",
+      "cityinfo": "<p>The municipal corporation runs door-to-door garbage collection, public toilets and a citizen grievance helpline.</p>"
+    }
+  ]
+}

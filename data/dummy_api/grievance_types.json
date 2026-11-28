@@ -1,0 +1,57 @@
+{
+  "code": 200,
+  "status": "Success",
+  "message": "Grievance Type List fetched successfully",
+  "grievanceTypeList": [
+    {
+      "categoryNameEn": "Garbage",
+      "issues": [
+        {
+          "issueNameEn": "Garbage not collected"
+        },
+        {
+          "issueNameEn": "Overflowing dustbin"
+        },
+        {
+          "issueNameEn": "Garbage burning"
+        }
+      ]
+    },
+    {
+      "categoryNameEn": "Cleanliness",
+      "issues": [
+        {
+          "issueNameEn": "Street not swept"
+        },
+        {
+          "issueNameEn": "Dead animal on road"
+        },
+        {
+          "issueNameEn": "Open defecation"
+        }
+      ]
+    },
+    {
+      "categoryNameEn": "Drainage",
+      "issues": [
+        {
+          "issueNameEn": "Blocked drain"
+        },
+        {
+          "issueNameEn": "Sewage overflow"
+        }
+      ]
+    },
+    {
+      "categoryNameEn": "Public Toilet",
+      "issues": [
+        {
+          "issueNameEn": "Toilet not clean"
+        },
+        {
+          "issueNameEn": "No water in toilet"
+        }
+      ]
+    }
+  ]
+}
