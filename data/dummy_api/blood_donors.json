@@ -1,49 +1,107 @@
 {
   "code": 200,
   "status": "Success",
-  "message": "Blood Donor Details fetched successfully",
+  "message": "Blood Donor Registration Details Fetched Successfully",
+  "messageMar": "রক্তদাতার নিবন্ধনের বিবরণ সফলভাবে পাওয়া গেছে",
+  "messageHindi": "रक्तदाता पंजीकरण विवरण सफलतापूर्वक प्राप्त किया गया",
   "bloodDonorDetails": [
     {
+      "bdR_Id": 61,
+      "reg_Datetime": "2026-11-11T11:41:59.813",
       "bD_Name": "Donor One",
-      "bD_BGType": "O+",
+      "bD_Age": 25,
+      "bD_Gender": "Male",
+      "bD_Mo_NO": "9000000101",
+      "bD_Emailid": "donor1@example.com",
+      "bD_Address": "1 Example Road, Kolkata",
       "bD_District": "Kolkata",
-      "bD_Mobile": "9000000101"
+      "bD_State": "West Bengal",
+      "bD_BGType": "O+",
+      "bD_LBD_Date": "2026-02-15"
     },
     {
+      "bdR_Id": 62,
+      "reg_Datetime": "2026-11-12T11:41:59.813",
       "bD_Name": "Donor Two",
-      "bD_BGType": "O+",
+      "bD_Age": 31,
+      "bD_Gender": "Female",
+      "bD_Mo_NO": "9000000102",
+      "bD_Emailid": "donor2@example.com",
+      "bD_Address": "2 Example Road, Howrah",
       "bD_District": "Howrah",
-      "bD_Mobile": "9000000102"
+      "bD_State": "West Bengal",
+      "bD_BGType": "O+",
+      "bD_LBD_Date": "2026-03-15"
     },
     {
+      "bdR_Id": 63,
+      "reg_Datetime": "2026-11-13T11:41:59.813",
       "bD_Name": "Donor Three",
+      "bD_Age": 28,
+      "bD_Gender": "Male",
+      "bD_Mo_NO": "9000000103",
+      "bD_Emailid": "donor3@example.com",
+      "bD_Address": "3 Example Road, Kolkata",
+      "bD_District": "Kolkata",
+      "bD_State": "West Bengal",
       "bD_BGType": "A+",
-      "bD_District": "Kolkata",
-      "bD_Mobile": "9000000103"
+      "bD_LBD_Date": "2026-04-15"
     },
     {
+      "bdR_Id": 64,
+      "reg_Datetime": "2026-11-14T11:41:59.813",
       "bD_Name": "Donor Four",
-      "bD_BGType": "B+",
+      "bD_Age": 40,
+      "bD_Gender": "Female",
+      "bD_Mo_NO": "9000000104",
+      "bD_Emailid": "donor4@example.com",
+      "bD_Address": "4 Example Road, North 24 Parganas",
       "bD_District": "North 24 Parganas",
-      "bD_Mobile": "9000000104"
+      "bD_State": "West Bengal",
+      "bD_BGType": "B+",
+      "bD_LBD_Date": "2026-05-15"
     },
     {
+      "bdR_Id": 65,
+      "reg_Datetime": "2026-11-15T11:41:59.813",
       "bD_Name": "Donor Five",
-      "bD_BGType": "AB-",
+      "bD_Age": 35,
+      "bD_Gender": "Male",
+      "bD_Mo_NO": "9000000105",
+      "bD_Emailid": "donor5@example.com",
+      "bD_Address": "5 Example Road, Hooghly",
       "bD_District": "Hooghly",
-      "bD_Mobile": "9000000105"
+      "bD_State": "West Bengal",
+      "bD_BGType": "AB-",
+      "bD_LBD_Date": "2026-06-15"
     },
     {
+      "bdR_Id": 66,
+      "reg_Datetime": "2026-11-16T11:41:59.813",
       "bD_Name": "Donor Six",
-      "bD_BGType": "O-",
+      "bD_Age": 22,
+      "bD_Gender": "Female",
+      "bD_Mo_NO": "9000000106",
+      "bD_Emailid": "donor6@example.com",
+      "bD_Address": "6 Example Road, Kolkata",
       "bD_District": "Kolkata",
-      "bD_Mobile": "9000000106"
+      "bD_State": "West Bengal",
+      "bD_BGType": "O-",
+      "bD_LBD_Date": "2026-07-15"
     },
     {
+      "bdR_Id": 67,
+      "reg_Datetime": "2026-11-17T11:41:59.813",
       "bD_Name": "Donor Seven",
-      "bD_BGType": "B-",
+      "bD_Age": 45,
+      "bD_Gender": "Male",
+      "bD_Mo_NO": "9000000107",
+      "bD_Emailid": "donor7@example.com",
+      "bD_Address": "7 Example Road, Nadia",
       "bD_District": "Nadia",
-      "bD_Mobile": "9000000107"
+      "bD_State": "West Bengal",
+      "bD_BGType": "B-",
+      "bD_LBD_Date": "2026-08-15"
     }
   ]
 }

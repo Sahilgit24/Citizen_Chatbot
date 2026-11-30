@@ -1,10 +1,13 @@
 {
   "code": 200,
   "status": "Success",
-  "message": "How To Reach fetched successfully",
+  "message": "How To Reach Data Successfully Found",
   "howToReachData": {
     "byRoad": "National Highways 12, 16 and 19 connect the city. Long-distance buses run from Esplanade.",
+    "byRoadImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/HowToReachImages/img_road.png",
     "byTrain": "Howrah and Sealdah are the main railway stations, with trains from all major cities.",
-    "byAir": "Netaji Subhas Chandra Bose International Airport is about 17 km from the city centre."
+    "byTrainImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/HowToReachImages/img_train.png",
+    "byAir": "Netaji Subhas Chandra Bose International Airport is about 17 km from the city centre.",
+    "byAirImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/HowToReachImages/img_plane.png"
   }
 }

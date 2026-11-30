@@ -1,0 +1,205 @@
+"""Registration conversations: register a complaint, register as a blood donor.
+
+Dummy mode throughout, except where live mode is the point of the test. No test ever
+reaches a real submit API: that would file a real complaint.
+"""
+import asyncio
+import time
+from datetime import date, timedelta
+
+import pytest
+
+from app import chat, flows
+
+PHOTO = ("problem.jpg", b"\xff\xd8\xff fake jpeg", "image/jpeg")
+
+
+@pytest.fixture(autouse=True)
+def dummy_mode(monkeypatch):
+    monkeypatch.setenv("USE_DUMMY_DATA", "true")
+    flows._submitted.clear()
+
+
+def say(message, state=None, photo=None):
+    return asyncio.run(chat.process_chat(message, state=state, photo=photo))
+
+
+def conversation(*messages, photo_on=None):
+    """Send messages in order, passing the state along. Returns every reply."""
+    replies, state = [], None
+    for message in messages:
+        reply = say(message, state, PHOTO if message == photo_on else None)
+        replies.append(reply)
+        state = reply.get("state")
+    return replies
+
+
+# ---------- complaint ----------
+
+def test_problem_answer_offers_to_register_it():
+    result = say("garbage not collected from my street")
+    assert result["suggestions"] == ["Register a complaint: garbage not collected from my street"]
+
+
+def test_complaint_from_a_described_problem_skips_to_landmark():
+    first = say("Register a complaint: garbage not collected from my street")
+    assert first["answer_guide"] == "flow:grievance:landmark"
+    assert "Waste not collected" in first["answer"]
+    assert first["input"]["options"] == ["Skip", "Cancel"]
+
+
+def test_full_complaint_with_photo():
+    *_, confirm, done = conversation(
+        "Register a complaint: garbage not collected from my street", "near the temple",
+        "Submit with photo", photo_on="Submit with photo")
+    assert "Complaint number: SWM" in done["answer"] and "photo was attached" in done["answer"]
+    assert "state" not in done
+    form = done["request_preview"]
+    assert form["ComplaintTypeId"] == 101           # the API document's "Waste not collected"
+    assert form["Landmark"] == "near the temple"
+    assert form["MobileNo"] == "9000000001"         # from the profile, not from the chat
+    assert form["FirstName"] == "Demo" and form["LastName"] == "Citizen"
+
+
+def test_complaint_chosen_step_by_step_without_photo():
+    replies = conversation("I want to register a complaint", "Drainage", "Blocked drain",
+                           "Skip", "Submit without photo")
+    assert replies[0]["input"]["type"] == "choice" and "Drainage" in replies[0]["input"]["options"]
+    assert replies[1]["input"]["options"][:2] == ["Blocked drain", "Sewage overflow"]
+    assert replies[2]["answer_guide"] == "flow:grievance:description"
+    # "Skip" is not a description: it asks again
+    assert replies[3]["answer_guide"] == "flow:grievance:description"
+
+
+def test_description_then_landmark_then_submit():
+    replies = conversation("register a complaint", "Drainage", "Blocked drain",
+                           "water everywhere on the road", "Skip", "Submit without photo")
+    done = replies[-1]
+    assert done["request_preview"]["Description"] == "water everywhere on the road"
+    assert done["request_preview"]["ComplaintTypeId"] == 401
+    assert done["request_preview"]["Landmark"] == ""
+
+
+def test_submit_with_photo_but_no_photo_asks_again():
+    replies = conversation("Register a complaint: the drain is blocked", "Skip", "Submit with photo")
+    assert replies[-1]["answer_guide"] == "flow:grievance:confirm"
+    assert "attach the photo" in replies[-1]["answer"]
+
+
+def test_cancel_at_any_step():
+    replies = conversation("register a complaint", "Drainage", "cancel")
+    assert replies[-1]["answer"] == "Okay, cancelled. Nothing was submitted."
+    assert "state" not in replies[-1]
+
+
+def test_same_submit_sent_twice_files_once():
+    replies = conversation("Register a complaint: the drain is blocked", "Skip")
+    state = replies[-1]["state"]
+    first = say("Submit without photo", state)
+    again = say("Submit without photo", state)  # e.g. the app retried
+    assert first["answer"] == again["answer"]
+    assert len(flows._submitted) == 1
+
+
+def test_edited_state_is_rejected():
+    state = say("register a complaint")["state"]
+    payload, signature = state.rsplit(".", 1)
+    tampered = payload[:-2] + ("AA" if payload[-2:] != "AA" else "BB") + "." + signature
+    result = say("Submit without photo", tampered)
+    assert result["answer_guide"] == "flow:expired" and "nothing was submitted" in result["answer"]
+
+
+def test_expired_state_is_rejected(monkeypatch):
+    state = say("register a complaint")["state"]
+    monkeypatch.setattr(time, "time", lambda: 10 ** 10)
+    assert say("Drainage", state)["answer_guide"] == "flow:expired"
+
+
+def test_live_mode_without_login_submits_nothing(monkeypatch):
+    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+
+    async def must_not_call(*args, **kwargs):
+        raise AssertionError("no API may be called")
+
+    monkeypatch.setattr(chat, "submit_api", must_not_call)
+    monkeypatch.setattr(chat, "call_api", must_not_call)
+    for message in ("register a complaint", "I want to register as a blood donor"):
+        result = say(message)
+        assert result["answer_guide"] == "flow:needs_login"
+
+
+def test_live_submit_is_off_unless_allowed(monkeypatch):
+    """Even with a logged-in citizen, live mode submits nothing without ALLOW_LIVE_SUBMIT."""
+    replies = conversation("Register a complaint: the drain is blocked", "Skip")
+    state = replies[-1]["state"]
+    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+    monkeypatch.setattr(chat, "citizen_profile", lambda: {"name": "Test User", "mobile": "9000000002"})
+
+    async def types():
+        from app.mock_data import mock_response
+        return mock_response("grievance_types")
+
+    async def must_not_call(*args, **kwargs):
+        raise AssertionError("submit must not be called")
+
+    monkeypatch.setattr(chat, "_grievance_types", types)
+    monkeypatch.setattr(chat, "submit_api", must_not_call)
+    result = say("Submit without photo", state)
+    assert "switched off" in result["answer"]
+
+
+# ---------- blood donor ----------
+
+def test_blood_donor_registration():
+    *_, done = conversation("I want to register as a blood donor", "O+", "Never donated", "Register")
+    body = done["request_preview"]
+    assert body["BD_BGType"] == "O+" and body["BD_LastBD_Date"] == ""
+    assert body["BD_Gender"] == "Male" and body["BD_Mobile_No"] == "9000000001"
+    assert body["walletId"]
+    assert "registered as a blood donor" in done["answer"]
+
+
+def test_blood_group_in_the_first_message_is_used():
+    first = say("register me as an AB- blood donor")
+    assert first["answer_guide"] == "flow:blood_donor:last_date"
+
+
+@pytest.mark.parametrize("when", [
+    (date.today() - timedelta(days=200)).isoformat(),
+    (date.today() - timedelta(days=200)).strftime("%d-%m-%Y"),
+    (date.today() - timedelta(days=200)).strftime("%d/%m/%Y"),
+])
+def test_last_donation_date_formats(when):
+    replies = conversation("register as blood donor", "B+", when)
+    assert replies[-1]["answer_guide"] == "flow:blood_donor:confirm"
+
+
+def test_recent_donor_is_told_to_wait():
+    recent = (date.today() - timedelta(days=10)).isoformat()
+    replies = conversation("register as blood donor", "B+", recent)
+    assert "gap of at least 90 days" in replies[-1]["answer"] and "state" not in replies[-1]
+
+
+def test_future_date_is_refused():
+    future = (date.today() + timedelta(days=5)).isoformat()
+    replies = conversation("register as blood donor", "B+", future)
+    assert replies[-1]["answer_guide"] == "flow:blood_donor:last_date"
+    assert "not in the future" in replies[-1]["answer"]
+
+
+def test_age_is_asked_when_the_profile_has_no_birth_date(monkeypatch):
+    monkeypatch.setattr(chat, "citizen_profile", lambda: {"name": "Test", "mobile": "9000000003"})
+    replies = conversation("register as blood donor", "16")
+    assert replies[0]["answer_guide"] == "flow:blood_donor:age"
+    assert "18 to 65" in replies[-1]["answer"]
+
+
+@pytest.mark.parametrize("message", ["i want to regeester the comaplin", "registr complant", "lodge my grievence"])
+def test_misspelled_registration_request_starts_registration(message):
+    first = say(message)
+    assert first["answer_guide"] == "flow:grievance:category"
+    assert "Drainage" in first["input"]["options"]
+
+
+def test_question_about_complaint_types_does_not_start_registration():
+    assert "state" not in say("what complaints can I raise")

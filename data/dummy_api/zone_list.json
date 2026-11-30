@@ -1,18 +1,98 @@
 [
   {
     "zoneId": 1,
-    "zoneName": "North Zone"
+    "zoneName": "North 24 Parganas"
   },
   {
     "zoneId": 2,
-    "zoneName": "South Zone"
+    "zoneName": "South 24 Parganas"
   },
   {
     "zoneId": 3,
-    "zoneName": "East Zone"
+    "zoneName": "Bankura"
   },
   {
     "zoneId": 4,
-    "zoneName": "Central Zone"
+    "zoneName": "Birbhum"
+  },
+  {
+    "zoneId": 5,
+    "zoneName": "CoochBehar"
+  },
+  {
+    "zoneId": 6,
+    "zoneName": "Dakshin Dinajpur"
+  },
+  {
+    "zoneId": 7,
+    "zoneName": "Darjeeling"
+  },
+  {
+    "zoneId": 8,
+    "zoneName": "Hooghly"
+  },
+  {
+    "zoneId": 9,
+    "zoneName": "Howrah"
+  },
+  {
+    "zoneId": 10,
+    "zoneName": "Jalpaiguri"
+  },
+  {
+    "zoneId": 11,
+    "zoneName": "Jhargram"
+  },
+  {
+    "zoneId": 12,
+    "zoneName": "Kalimpong"
+  },
+  {
+    "zoneId": 13,
+    "zoneName": "Kolkata"
+  },
+  {
+    "zoneId": 14,
+    "zoneName": "Malda"
+  },
+  {
+    "zoneId": 15,
+    "zoneName": "Murshidabad"
+  },
+  {
+    "zoneId": 16,
+    "zoneName": "Nadia"
+  },
+  {
+    "zoneId": 17,
+    "zoneName": "Paschim Bardhaman"
+  },
+  {
+    "zoneId": 18,
+    "zoneName": "Purba Bardhaman"
+  },
+  {
+    "zoneId": 19,
+    "zoneName": "Paschim Medinipur"
+  },
+  {
+    "zoneId": 20,
+    "zoneName": "Purba Medinipur"
+  },
+  {
+    "zoneId": 21,
+    "zoneName": "Purulia"
+  },
+  {
+    "zoneId": 22,
+    "zoneName": "Uttar Dinajpur"
+  },
+  {
+    "zoneId": 23,
+    "zoneName": "Alipurduar"
+  },
+  {
+    "zoneId": 24,
+    "zoneName": "Test Zone"
   }
 ]

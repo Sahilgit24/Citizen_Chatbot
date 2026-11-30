@@ -52,7 +52,9 @@ def test_blood_group_filter_and_contacts_hidden():
     assert "AB-" in answer and "Donor Five" in answer
     assert "Donor One" not in answer
     for donor in mock_response("blood_donors")["bloodDonorDetails"]:
-        assert donor["bD_Mobile"] not in ask("Show registered blood donors.")["answer"]
+        answer = ask("Show registered blood donors.")["answer"]
+        for private in ("bD_Mo_NO", "bD_Emailid", "bD_Address"):
+            assert donor[private] not in answer
 
 
 def test_nearest_toilets_sorted_by_distance():
@@ -62,7 +64,11 @@ def test_nearest_toilets_sorted_by_distance():
 
 
 def test_nearest_toilets_without_location_says_so():
-    assert "location is not available" in ask("Where is the nearest public toilet?")["answer"]
+    """Live behaviour (no dummy home location): ask the citizen to share their location."""
+    message = "Where is the nearest public toilet?"
+    guide = rag.retrieve("toilets", message)
+    answer = rag.render("toilets", mock_response("toilets"), message, None, guide)["answer"]
+    assert "location is not available" in answer
 
 
 def test_pending_only_hides_resolved():
@@ -100,7 +106,7 @@ CASES = [
     ("where is the garbage truck", "garbage_vehicles"),
     ("kachra gaadi kahan hai", "garbage_vehicles"),
     ("trash van location", "garbage_vehicles"),
-    ("garbge vehical near me", "garbage_vehicles"),
+    ("garbge vehical near me", "garbage_vehicles_nearest"),
     ("where is the washroom", "toilets_list"),
     ("public toilit", "toilets_list"),
     ("nearest restroom", "toilets_nearest"),
@@ -137,7 +143,7 @@ CASES = [
     ("pay my property tax", "payments"),
     ("my notifications", "notifications"),
     ("what is my house id", "citizen_details"),
-    ("when was my garbage collected", "collection_history"),
+    ("when was my garbage collected", "collection_latest"),
     ("book a train ticket", "bookings"),
     # Unseen wordings used to check the knowledge generalises
     ("rubbish piling up near my house, nobody came", "report_problem"),
@@ -157,8 +163,40 @@ CASES = [
     ("sign in problem", "app_account"),
     ("water bill", "payments"),
     ("any news for me", "notifications"),
+    # Run-together words and heavy typos
+    ("wheresi myvan?", "garbage_vehicles_nearest"),
+    ("where is my vehicasl ?", "garbage_vehicles_nearest"),
+    ("whereismyvan", "garbage_vehicles_nearest"),
+    ("wheres the garbagevan", "garbage_vehicles"),
+    ("publictoilet", "toilets_list"),
+    ("washroomnearme", "toilets_nearest"),
+    ("cityinfo", "city_info"),
+    ("howtoreach", "how_to_reach"),
+    ("mycomplaintstatus", "complaint_status"),
+    ("what is my last garbage collocteion ?", "collection_latest"),
+    # "my" separates the citizen's own complaints from the list of complaint types
+    ("my complaints", "complaint_status"),
+    ("complaints", "complaint_types"),
+    ("what can i complain about", "complaint_types"),
+    # Wordings that used to go to the wrong guide
+    ("where is the dumper", "garbage_vehicles"),
+    ("is the garbage van coming today", "garbage_vehicles"),
+    ("garbage pickup time", "garbage_vehicles"),
+    ("pay and use toilet", "toilets_list"),
+    ("sanitation problems i can report", "cleanliness_issues"),
+    ("garbage lying on road", "report_problem"),
+    ("kachra pada hai", "report_problem"),
+    ("mosquitos breeding", "report_problem"),
+    ("garbage van did not come today", "report_problem"),
+    ("garbage not collected since 3 days", "report_problem"),
+    ("was my garbage collected today", "collection_latest"),
+    ("status of gravince", "complaint_status"),
+    ("gravience status", "complaint_status"),
+    ("any updates on my greivance", "complaint_status"),
+    ("show my details", "citizen_details"),
 ]
-NOT_UNDERSTOOD = ["what is the weather today", "who is the mayor", "asdfgh"]
+NOT_UNDERSTOOD = ["what is the weather today", "who is the mayor", "asdfgh", "play music", "tell me a joke",
+                  "weather in kolkata tomorrow", "latest cricket news", "where can i buy a phone", "what time is it"]
 
 
 @pytest.mark.parametrize("message,guide", CASES)
@@ -171,7 +209,8 @@ def test_understands_other_wordings(message, guide):
 @pytest.mark.parametrize("message", NOT_UNDERSTOOD)
 def test_unrelated_questions_get_suggestions(message):
     result = ask(message)
-    assert result["answer"].startswith("Sorry, I")
+    assert result["answer"] == chat.OUT_OF_SCOPE  # "I'm the Citizen App help assistant..."
+    assert result["answer_guide"] == "out_of_scope"
     assert result["suggestions"]
 
 
@@ -204,10 +243,10 @@ def test_unsupported_feature_replies_without_calling_an_api(monkeypatch):
 
 
 @pytest.mark.parametrize("message,first_line", [
-    ("garbage not collected from my street", 'This sounds like "Garbage not collected" under Garbage.'),
+    ("garbage not collected from my street", 'This sounds like "Waste not collected" under Door-to-Door Waste Collection.'),
     ("the drain is blocked", 'This sounds like "Blocked drain" under Drainage.'),
     ("public toilet is dirty", "This fits the Public Toilet category."),
-    ("nobody picked up the garbage", 'This sounds like "Garbage not collected" under Garbage.'),
+    ("nobody picked up the garbage", 'This sounds like "Waste not collected" under Door-to-Door Waste Collection.'),
     ("dead animal lying on the road", 'This sounds like "Dead animal on road" under Cleanliness.'),
     ("sewage is overflowing everywhere", 'This sounds like "Sewage overflow" under Drainage.'),
 ])
@@ -220,7 +259,7 @@ def test_reported_problem_is_matched_to_its_issue(message, first_line):
 
 def test_unknown_problem_lists_all_categories():
     answer = ask("street light not working")["answer"]
-    assert answer.startswith("You can report it in the app under one of these 4 complaint categories:")
+    assert answer.startswith("You can report it in the app under one of these 5 complaint categories:")
 
 
 def test_typo_correction_does_not_change_word_length_much():
@@ -233,6 +272,8 @@ def test_typo_correction_does_not_change_word_length_much():
     ("capital of west bengal", "capital of West Bengal", "Victoria Memorial"),
     ("which river flows through kolkata", "Hooghly River", "Victoria Memorial"),
     ("famous monuments in the city", "Victoria Memorial", "door-to-door"),
+    ("famous food of the city", "rosogolla", "Victoria Memorial"),
+    ("festivals of kolkata", "Durga Puja", "rosogolla"),
 ])
 def test_city_question_shows_only_the_paragraph_that_answers_it(message, expected, not_expected):
     result = ask(message)
@@ -242,7 +283,8 @@ def test_city_question_shows_only_the_paragraph_that_answers_it(message, expecte
 
 def test_general_city_question_shows_everything():
     answer = ask("tell me about my city")["answer"]
-    assert "Hooghly" in answer and "Victoria Memorial" in answer and "door-to-door" in answer
+    for each in ("Hooghly", "Victoria Memorial", "door-to-door", "Durga Puja", "rosogolla", "Botanical Garden"):
+        assert each in answer
 
 
 def test_city_fact_not_in_data_says_so():
@@ -252,7 +294,7 @@ def test_city_fact_not_in_data_says_so():
 
 def test_question_with_no_match_lists_what_the_bot_covers():
     result = ask("who is the chief minister")
-    assert result["answer"].startswith("Sorry, I can't answer that yet.")
+    assert result["answer"].startswith("I'm the Citizen App help assistant, so I can only answer questions about this app")
     assert len(result["suggestions"]) == 4
 
 
@@ -282,3 +324,284 @@ def test_no_place_named_is_not_a_place_search(message):
 
 def test_misspelled_filler_words_are_ignored():
     assert rag._tokens("whcih wehre", rag.knowledge()) == set()
+
+
+@pytest.mark.parametrize("message", ["where is my vehicasl ?", "wheresi myvan?", "meri gadi kahan hai"])
+def test_my_van_shows_nearest_vehicles_and_explains_why(message):
+    result = ask(message, 22.5550, 88.3500)
+    assert result["answer_guide"] == "garbage_vehicles_nearest"
+    assert "not assigned to individual houses" in result["note"]
+    assert result["answer"].splitlines()[1].startswith("WB-02-CD-5678")  # Park Street is nearest
+
+
+def test_plain_vehicle_question_has_no_note():
+    assert "note" not in ask("where are the garbage vehicles")
+
+
+def test_run_together_words_are_split_but_real_words_are_not():
+    kb = rag.knowledge()
+    assert rag.words("howtoreach", kb) == ["how", "to", "reach"]
+    assert rag.words("myvan", kb) == ["my", "van"]
+    for word in ("garbage", "toilet", "complaint", "asdfgh"):
+        assert rag.words(word, kb) == [word]
+
+
+def test_short_words_are_not_corrected_by_dropping_a_letter():
+    assert "pay" not in rag._tokens("play", rag.knowledge())
+
+
+@pytest.mark.parametrize("message,guide", [
+    # Misspellings that only sound right ("sounds-like" matching)
+    ("status of gravince", "complaint_status"),
+    ("grivanse status", "complaint_status"),
+    ("garbaje vehical", "garbage_vehicles"),
+    ("bluud donor", "blood_donors_all"),
+    ("distrikt list", "districts"),
+    ("notificasion", "notifications"),
+    ("toylet", "toilets_list"),
+    # Related words in English, Hinglish and Bengali
+    ("stray dog dead in my gali", "report_problem"),
+    ("ghar ke paas kachda pada hai", "report_problem"),
+    ("jhadu nahi laga", "report_problem"),
+    ("bin is full", "report_problem"),
+    ("sadak pe gaddha", "report_problem"),
+    ("street batti kharab", "report_problem"),
+    ("nala bondho", "report_problem"),
+    ("smoke from garbage burning", "report_problem"),
+    ("compactor location", "garbage_vehicles"),
+    ("toilet kache kothay", "toilets_nearest"),
+    ("nazdeek toilet", "toilets_nearest"),
+    ("pakhana kahan hai", "toilets_list"),
+    ("rokto lagbe", "blood_donors_all"),
+    ("blood chahiye", "blood_donors_all"),
+    ("khun chahiye B+", "blood_donors_group"),
+    ("shohor er jankari", "city_info"),
+    ("city landmarks", "city_info"),
+    ("airport se kaise pahunch", "how_to_reach"),
+    ("jilla list", "districts"),
+    ("sector list", "zones"),
+    ("meri shikayat ka status", "complaint_status"),
+    ("meri samasya theek hui", "complaint_resolved"),
+    ("shikayat baki hai", "complaint_pending"),
+    ("holding tax", "payments"),
+    ("sms reminder", "notifications"),
+])
+def test_understands_related_words_and_misspellings(message, guide):
+    match = chat.understand(message)
+    assert match is not None, message
+    assert match[1]["id"] == guide
+
+
+def test_misspelled_word_is_corrected_not_split():
+    kb = rag.knowledge()
+    assert rag._tokens("knowlodge", kb) == rag._tokens("knowledge", kb)
+    assert rag._tokens("collectid", kb) == {"collected"}
+
+
+def test_every_known_word_survives_common_typos():
+    """Any word in the knowledge files must still be understood with one typo:
+    a dropped, doubled, swapped or wrong-vowel letter (the full check over every letter
+    position also passes at 99.4%)."""
+    kb = rag.knowledge()
+    total = ok = 0
+    for word in (w for w in kb["vocab"] if len(w) >= 5 and w.isalpha()):
+        want = rag._tokens(word, kb)
+        for i in {len(word) // 3, len(word) // 2}:  # two positions per word keeps the test fast
+            variants = {word[:i] + word[i + 1:], word[:i] + word[i] + word[i:]}
+            if i < len(word) - 2:
+                variants.add(word[:i] + word[i + 1] + word[i] + word[i + 2:])
+            if word[i] in "aeiou":
+                variants.update(word[:i] + v + word[i + 1:] for v in "aeiou")
+            for typo in variants - {word}:
+                if rag._known(typo, kb):
+                    continue  # the typo is itself a real word
+                total += 1
+                ok += rag._tokens(typo, kb) == want
+    assert ok / total >= 0.98, f"only {ok}/{total} typos understood"
+
+
+@pytest.mark.parametrize("message,guide", [
+    ("what is the last date my house is scanned or collocted gsarbage ?", "collection_latest"),
+    ("when was my house last scanned", "collection_latest"),
+    ("last qr scan of my house", "collection_latest"),
+    ("show my garbage collection history", "collection_history"),
+    ("garbage collection record of my house", "collection_history"),
+])
+def test_collection_questions(message, guide):
+    assert chat.understand(message)[1]["id"] == guide
+
+
+def test_last_collection_from_placeholder_dummy_data():
+    result = ask("when was my garbage last collected")
+    assert result["answer_guide"] == "collection_latest"
+    assert "29-11-2026" in result["answer"] and "28-11-2026" not in result["answer"]
+    assert "Placeholder data" in result["note"]
+    assert "placeholder" in result["api_used"]
+
+
+def test_collection_history_lists_every_day_including_missed():
+    answer = ask("show my garbage collection history")["answer"]
+    assert answer.count("-11-2026") == 5
+    assert "Not collected – House was locked" in answer
+
+
+def test_collection_history_in_live_mode_calls_nothing(monkeypatch):
+    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+
+    async def must_not_call(*args, **kwargs):
+        raise AssertionError("placeholder API must not be called")
+
+    monkeypatch.setattr(chat, "call_api", must_not_call)
+    result = ask("when was my garbage collected")
+    assert result["answer"] == chat.NOT_AVAILABLE_YET
+
+
+
+@pytest.mark.parametrize("message,guide", [
+    ("I want to register as a blood donor", "blood_donor_register"),
+    ("how can I become a blood donor", "blood_donor_register"),
+    ("request blood from a donor", "blood_request"),
+    ("give me the donor phone number", "blood_request"),
+    ("I have an idea for my city", "city_idea"),
+    ("submit a suggestion for the city", "city_idea"),
+    ("give feedback on a public toilet", "toilet_feedback"),
+    ("rate the toilet", "toilet_feedback"),
+    ("which ULB am I under", "citizen_details"),
+    # reading features still go to their APIs
+    ("show registered blood donors", "blood_donors_all"),
+    ("where can I find public toilets", "toilets_list"),
+    ("tell me about my city", "city_info"),
+])
+def test_documented_submit_features_point_to_the_app(message, guide):
+    assert chat.understand(message)[1]["id"] == guide
+
+
+def test_submit_features_never_call_an_api(monkeypatch):
+    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+    for message in ("I want to register as a blood donor", "toilet feedback", "I have an idea for my city"):
+        result = ask(message)
+        assert "api_used" not in result and "Citizen App" in result["answer"]
+
+
+def test_zone_list_matches_the_api_document():
+    answer = ask("which zones are there")["answer"]
+    assert "24." in answer and "North 24 Parganas" in answer and "Alipurduar" in answer
+
+
+def test_nearest_vehicle_sorted_by_live_coordinates():
+    answer = ask("nearest garbage van", 22.5850, 88.3100)["answer"]
+    lines = [l for l in answer.splitlines() if l.startswith("WB-")]
+    assert lines == [lines[0]] and lines[0].startswith("WB-03-EF-9012") and "0.1 km away" in lines[0]
+    assert "22.58" not in answer and "88.31" not in answer, "coordinates must not be shown"
+    assert "Driver" not in answer
+
+
+def test_nearest_vehicle_without_location_says_so():
+    """Live behaviour (no dummy home location): every vehicle, and a request for location."""
+    guide = rag.retrieve("garbage_vehicles", "nearest garbage van")
+    answer = rag.render("garbage_vehicles", mock_response("garbage_vehicles"), "nearest garbage van", None, guide)["answer"]
+    assert "Allow location access" in answer and answer.count("WB-") == 3
+
+
+@pytest.mark.parametrize("message", ["wheere is my van ?", "nearest garbage van", "where is my garbage van"])
+def test_dummy_mode_measures_from_the_demo_home_and_shows_only_the_nearest(message):
+    answer = ask(message)["answer"]
+    assert answer.count("WB-") == 1 and "WB-02-CD-5678" in answer and "km away" in answer
+    assert "Dummy location" in answer and "Park Street" in answer
+
+
+def test_real_location_wins_over_the_demo_home():
+    answer = ask("nearest garbage van", 22.5850, 88.3100)["answer"]
+    assert "WB-03-EF-9012" in answer and "Dummy location" not in answer
+
+
+@pytest.mark.parametrize("vehicle", [
+    {"vehicleNumber": "V1", "lat": 22.585, "lng": 88.31},
+    {"vehicleNumber": "V1", "Latitude": "22.585", "Longitude": "88.31"},
+    {"vehicleNumber": "V1", "currentLat": 22.585, "currentLong": 88.31},
+])
+def test_vehicle_coordinate_field_names_not_yet_documented(vehicle):
+    """The live field names are not in the API document yet: common spellings all work."""
+    far = {"vehicleNumber": "V2", "latitude": 22.50, "longitude": 88.40}
+    payload = {"data": [far, dict(vehicle)]}
+    guide = rag.retrieve("garbage_vehicles", "nearest garbage van")
+    answer = rag.render("garbage_vehicles", payload, "nearest garbage van", (22.5850, 88.3100), guide)["answer"]
+    assert answer.splitlines()[1].startswith("V1") and "0.0 km away" in answer and "V2" not in answer
+    assert "22.585" not in answer
+
+
+def test_vehicles_without_coordinates_say_so():
+    payload = {"data": [{"vehicleNumber": "V1"}, {"vehicleNumber": "V2", "latitude": 0, "longitude": 0}]}
+    guide = rag.retrieve("garbage_vehicles", "nearest garbage van")
+    answer = rag.render("garbage_vehicles", payload, "nearest garbage van", (22.58, 88.31), guide)["answer"]
+    assert "no live location" in answer
+
+
+@pytest.mark.parametrize("message", [
+    "what time is it",        # "time" is a weak word: never a match on its own
+    "open youtube",           # "open" means pending, but is weak
+    "is it going to rain",    # "rain" is not a typo of "train"
+    "tell me a story",        # "story" is not a typo of "stray"
+    "stock price of tata",
+    "send money to my friend",
+])
+def test_off_topic_questions_are_not_answered(message):
+    assert chat.understand(message) is None
+
+
+def test_two_guessed_typos_still_match_but_one_does_not():
+    assert chat.understand("blod donar")[1]["id"] == "blood_donors_all"
+    assert chat.understand("toliet")[1]["id"] == "toilets_list"  # long word: a clear typo
+
+
+@pytest.mark.parametrize("message,guide", [
+    ("complaint not resolved", "complaint_pending"),         # phrase: "not resolved" = pending
+    ("my complaint is not resolved yet", "complaint_pending"),
+    ("complaint solved or not", "complaint_resolved"),
+])
+def test_phrases_in_the_word_list(message, guide):
+    assert chat.understand(message)[1]["id"] == guide
+
+
+def test_word_endings():
+    kb = rag.knowledge()
+    assert rag._tokens("visited", kb) == rag._tokens("visit", kb)
+    assert rag._tokens("sweeping", kb) == rag._tokens("sweep", kb)
+    assert rag._tokens("registered", kb) == {"registered"}  # a known word is not shortened
+
+
+def test_issue_names_with_a_slash_mean_or():
+    assert rag._slash_variants("Collector did not visit lane/house") == [
+        "Collector did not visit lane", "Collector did not visit house"]
+    first_line = ask("collector never visited my lane")["answer"].splitlines()[0]
+    assert first_line == 'This sounds like "Collector did not visit lane/house" under Door-to-Door Waste Collection.'
+
+
+
+@pytest.mark.parametrize("message,guide", [
+    ("toilet near the cricket ground", "toilets_nearest"),   # an app subject wins over an off-topic word
+    ("share feedback about the city", "city_idea"),
+    ("any news for me", "notifications"),
+])
+def test_app_questions_with_off_topic_words_still_answered(message, guide):
+    assert chat.understand(message)[1]["id"] == guide
+
+
+def test_typo_of_an_app_word_gets_did_you_mean_not_the_scope_reply():
+    result = ask("toilt")
+    assert result["answer"].startswith("Sorry, I didn't understand that. Did you mean:")
+    assert "Where can I find public toilets?" in result["suggestions"]
+
+
+@pytest.mark.parametrize("payload", [
+    {"grievanceTypeList": [{"categoryNameEn": "Garbage", "issues": None}]},
+    {"grievanceTypeList": [{"categoryNameEn": "Garbage", "issues": [None, "x", {"issueNameEn": "Overflowing dustbin"}]}]},
+    {"grievanceTypeList": [{"issues": "oops"}]},
+])
+@pytest.mark.parametrize("message", ["complaint types", "garbage not collected", "register a complaint"])
+def test_odd_complaint_type_data_from_the_live_api_does_not_crash(monkeypatch, payload, message):
+    """Found in a stress test: a category with "issues": null crashed the server (HTTP 500)."""
+    monkeypatch.setattr(chat, "dummy_data_enabled", lambda: True)
+    monkeypatch.setattr(chat, "mock_response", lambda api: payload)
+    result = ask(message)
+    assert result["answer"]

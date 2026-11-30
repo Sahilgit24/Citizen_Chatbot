@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230ea5e9'/%3E%3Cpath d='M18 12a6 6 0 0 1-8.7 5.3L6 18l.8-3.4A6 6 0 1 1 18 12z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+  <title>Citizen App Help</title>
+  <style>
+    /* Light sky-blue theme. Always light: the page does not follow the device's dark mode. */
+    :root {
+      color-scheme: light;
+      --ink: #0f2a3d; --muted: #5b7083; --line: #d3e9f6; --bg: #f2f9ff; --surface: #ffffff;
+      --brand: #0284c7; --brand-2: #38bdf8; --accent: #0284c7; --accent-ink: #ffffff; --chip: #e0f2fe; --bot: #ffffff;
+      --brand-grad: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 45%, #0284c7 100%);
+      --user-grad: linear-gradient(135deg, #0ea5e9, #0284c7);
+      --badge: #f59e0b; --desk: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 55%, #ecfeff 100%);
+      --bezel: #1e3a5f; --shadow: 0 24px 60px rgba(2, 132, 199, .22);
+      --tile-1: #e0f2fe; --tile-2: #dcfce7; --tile-3: #fef3c7; --tile-4: #ffe4e6; --tile-5: #ede9fe;
+      --tile-1-ink: #0284c7; --tile-2-ink: #15803d; --tile-3-ink: #b45309; --tile-4-ink: #e11d48; --tile-5-ink: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+      background: var(--desk); display: flex; align-items: center; justify-content: center; gap: 40px;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    svg { flex-shrink: 0; }
+
+    /* ---------- phone frame (desktop preview only) ---------- */
+    .phone {
+      position: relative; width: 390px; height: min(844px, calc(100vh - 40px)); padding: 12px;
+      border-radius: 54px; background: var(--bezel); box-shadow: var(--shadow);
+    }
+    .screen {
+      position: relative; height: 100%; overflow: hidden; border-radius: 42px;
+      background: var(--bg); display: flex; flex-direction: column;
+    }
+    .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 30px; border-radius: 20px; background: var(--bezel); z-index: 50; }
+    .statusbar { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 6px 30px 0; font-size: 14px; font-weight: 600; background: var(--brand-grad); color: #fff; flex-shrink: 0; }
+    .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+    .preview-note { max-width: 260px; color: var(--muted); font-size: 14px; }
+    .preview-note h2 { color: var(--ink); font-size: 20px; margin: 0 0 8px; }
+    .preview-note p { margin: 0 0 10px; }
+
+    /* ---------- app home screen ---------- */
+    .appbar { background: var(--brand-grad); color: #fff; padding: 8px 20px 18px; flex-shrink: 0; }
+    .appbar-row { display: flex; align-items: center; justify-content: space-between; }
+    .appbar small { opacity: .85; font-size: 13px; }
+    .appbar h1 { margin: 2px 0 0; font-size: 21px; }
+    .place { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 13px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; }
+
+    .home { flex: 1; background: var(--bg); }
+    .home::-webkit-scrollbar { display: none; }
+    .card { background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: 0 2px 10px rgba(16,24,40,.06); border: 1px solid var(--line); }
+    .report-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer; }
+    .report-card .icon { width: 46px; height: 46px; border-radius: 14px; background: var(--tile-4); color: var(--tile-4-ink); display: grid; place-items: center; }
+    .report-card strong { display: block; font-size: 15px; }
+    .report-card .sub { color: var(--muted); font-size: 13px; }
+    .report-card .chev { margin-left: auto; color: var(--muted); }
+    .section-title { margin: 22px 4px 10px; font-size: 15px; font-weight: 700; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); cursor: pointer; font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: center; }
+    .tile:active { transform: scale(.97); }
+    .tile .ti { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; }
+    .t1 .ti { background: var(--tile-1); color: var(--tile-1-ink); }
+    .t2 .ti { background: var(--tile-2); color: var(--tile-2-ink); }
+    .t3 .ti { background: var(--tile-3); color: var(--tile-3-ink); }
+    .t4 .ti { background: var(--tile-4); color: var(--tile-4-ink); }
+    .t5 .ti { background: var(--tile-5); color: var(--tile-5-ink); }
+    .tip-card { margin-top: 18px; display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; color: var(--muted); }
+    .tip-card strong { color: var(--ink); display: block; font-size: 14px; }
+
+    .tabbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px 8px 22px; background: var(--surface); border-top: 1px solid var(--line); z-index: 5; }
+    .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; font-size: 11px; color: var(--muted); cursor: pointer; padding: 4px 10px; }
+    .tab.active { color: var(--accent); font-weight: 600; }
+
+    .toast { position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 13px; white-space: nowrap; transition: .2s; pointer-events: none; z-index: 30; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- floating chat button ---------- */
+    .fab {
+      position: absolute; right: 18px; bottom: 26px; z-index: 50; width: 60px; height: 60px; border: 0; border-radius: 50%;
+      background: var(--brand-grad); color: #fff; cursor: pointer;
+      display: grid; place-items: center; box-shadow: 0 8px 22px rgba(2, 132, 199, .45); transition: transform .2s;
+    }
+    .fab:hover { transform: scale(1.05); }
+    .fab .fab-close, .fab[aria-expanded="true"] .fab-open, .fab[aria-expanded="true"] .dot { display: none; }
+    .fab[aria-expanded="true"] .fab-close { display: block; }
+    .fab .dot { position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: #22c55e; border: 2px solid var(--bg); }
+    .fab-hint {
+      position: absolute; right: 88px; bottom: 38px; z-index: 20; max-width: 190px; padding: 9px 30px 9px 13px; border-radius: 14px 14px 4px 14px;
+      background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(16,24,40,.14); font-size: 13px; cursor: pointer;
+      animation: pop .35s ease-out .6s both;
+    }
+    .fab-hint .x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+
+    /* ---------- chat sheet ---------- */
+    .sheet {
+      position: absolute; right: 14px; bottom: 98px; z-index: 40; width: calc(100% - 28px); max-width: 380px;
+      height: min(72%, 600px); display: flex; flex-direction: column; overflow: hidden; background: var(--bg);
+      border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 48px rgba(16, 24, 40, .28);
+      transform-origin: calc(100% - 16px) calc(100% + 60px);
+      transform: scale(.4); opacity: 0; visibility: hidden;
+      transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .18s ease, visibility 0s linear .25s;
+    }
+    .sheet.open { transform: none; opacity: 1; visibility: visible; transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .18s ease; }
+    .sheet-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: var(--brand-grad); color: #fff; flex-shrink: 0; }
+    .bot-avatar { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--brand); display: grid; place-items: center; }
+    .bot-avatar::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid var(--brand); }
+    .sheet-head .title { flex: 1; min-width: 0; }
+    .sheet-head strong { display: block; font-size: 16px; }
+    .sheet-head small { opacity: .85; font-size: 12px; }
+    .head-btn { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .head-btn[aria-expanded="true"] { background: #fff; color: var(--brand); }
+    .icon-btn { width: 36px; padding: 0; justify-content: center; }
+
+    .panel { position: absolute; top: calc(100% + 6px); left: 10px; right: 10px; z-index: 10; max-height: 60vh; overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.2); }
+    .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 4px 4px 10px; }
+    .topic-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .topic { text-align: left; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--chip); cursor: pointer; font-weight: 600; font-size: 14px; }
+    .topic small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .back { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 4px; margin-bottom: 4px; font-weight: 600; }
+    .q-list { display: flex; flex-direction: column; gap: 8px; }
+    .q { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; font-size: 14px; }
+    .topic:hover, .q:hover, .chip:hover { border-color: var(--accent); }
+
+    #log { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
+    .day { align-self: center; font-size: 11px; color: var(--muted); background: var(--chip); padding: 2px 10px; border-radius: 999px; }
+    .msg { max-width: 86%; padding: 10px 13px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; animation: pop .2s ease-out both; }
+    .user { align-self: flex-end; background: var(--user-grad); color: var(--accent-ink); border-bottom-right-radius: 5px; }
+    .bot { align-self: flex-start; background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+    .note { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--chip); border-radius: 0 8px 8px 0; font-size: 13px; white-space: normal; }
+    .meta { margin-top: 8px; font-size: 11px; color: var(--muted); white-space: normal; }
+    .meta code { background: var(--chip); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+    .badge { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--badge); color: #fff; font-size: 10.5px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; white-space: normal; }
+    .chip { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); cursor: pointer; font-size: 13px; text-align: left; }
+    .chip-primary { background: var(--user-grad); border-color: #0ea5e9; color: #fff; font-weight: 600; }
+    .sheet-head strong, .sheet-head small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lang-select { height: 36px; padding: 0 6px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .lang-select option { color: #172033; background: #fff; }
+    .input-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
+    .input-wrap input { padding-right: 46px; }
+    .mic { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .mic:hover { color: var(--accent); }
+    .mic.listening { background: #e11d48; color: #fff; animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, .45); } 50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); } }
+    .msg.user img { display: block; max-width: 160px; max-height: 160px; margin-top: 6px; border-radius: 10px; }
+    .msg.notice { align-self: center; max-width: 92%; padding: 8px 12px; background: var(--chip); border: 0; border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+    .chip:disabled, .date-input:disabled { opacity: .5; cursor: default; }
+    .date-input { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+    .preview { margin-top: 8px; font-size: 12px; white-space: normal; }
+    .preview summary { cursor: pointer; color: var(--accent); }
+    .preview pre { margin: 6px 0 0; padding: 8px; border-radius: 8px; background: var(--chip); overflow-x: auto; font-size: 11px; white-space: pre; }
+    .typing { display: inline-flex; gap: 4px; padding: 14px 16px; }
+    .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
+    .typing i:nth-child(2) { animation-delay: .2s; }
+    .typing i:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+    form { display: flex; gap: 8px; align-items: center; padding: 10px 12px 12px; border-top: 1px solid var(--line); background: var(--surface); flex-shrink: 0; }
+    input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: var(--bg); color: var(--ink); }
+    .send { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--user-grad); color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; }
+    .send:disabled { opacity: .55; cursor: wait; }
+
+    /* ---------- on a real phone: no frame, the app fills the screen ---------- */
+    @media (max-width: 500px) {
+      body { display: block; background: var(--bg); }
+      .phone { width: 100%; height: 100vh; height: 100dvh; padding: 0; border-radius: 0; box-shadow: none; background: none; }
+      .screen { border-radius: 0; }
+      .notch, .statusbar, .preview-note { display: none; }
+      .appbar { padding-top: calc(14px + env(safe-area-inset-top)); }
+
+      form { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+      .fab { bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .fab-hint { bottom: calc(32px + env(safe-area-inset-bottom)); }
+      .sheet { right: 10px; bottom: calc(92px + env(safe-area-inset-bottom)); width: calc(100% - 20px); height: min(75%, 620px); }
+    }
+    @media (max-height: 640px) and (min-width: 501px) { .phone { height: calc(100vh - 20px); } }
+    /* ---------- chat-only mode inside the Android app: /?embed=1 ---------- */
+    .embed body { display: block; background: var(--bg); }
+    .embed .phone { width: 100%; height: 100vh; height: 100dvh; padding: 0; border-radius: 0; box-shadow: none; background: none; }
+    .embed .screen { border-radius: 0; }
+    .embed .notch, .embed .statusbar, .embed .preview-note, .embed .appbar, .embed .home,
+    .embed .tabbar, .embed .fab, .embed .fab-hint, .embed .toast { display: none; }
+    .embed .sheet { inset: 0; width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; box-shadow: none;
+                    transform: none; opacity: 1; visibility: visible; transition: none; }
+    .embed .sheet-head { padding-top: calc(12px + env(safe-area-inset-top)); }
+    .embed form { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="statusbar" aria-hidden="true">
+        <span id="clock">9:41</span>
+        <span class="icons">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7.2a6.4 6.4 0 0 1 9 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- A blank app screen: only the header, so the chat button and pop-up can be seen in context. -->
+      <div class="appbar">
+        <div class="appbar-row">
+          <div>
+            <small>Welcome back</small>
+            <h1>Citizen App</h1>
+          </div>
+          <div class="avatar" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </div>
+        </div>
+      </div>
+      <main class="home" id="home" aria-label="App screen"></main>
+
+      <!-- Floating chat button, bottom corner -->
+      <div class="fab-hint" id="fabHint">
+        <span data-t="Hi! Need help? Ask me anything about city services.">Hi! Need help? Ask me anything about city services.</span>
+        <button class="x" id="hintClose" type="button" aria-label="Dismiss">&times;</button>
+      </div>
+      <button class="fab" id="fab" type="button" aria-label="Open help chat" aria-expanded="false" aria-controls="sheet">
+        <svg class="fab-open" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>
+        <svg class="fab-close" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+
+      <!-- Chat window -->
+      <section class="sheet" id="sheet" role="dialog" aria-label="Help chat">
+        <div class="sheet-head">
+          <span class="bot-avatar" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
+          </span>
+          <div class="title">
+            <strong data-t="Citizen Help">Citizen Help</strong>
+            <small data-t="Online">Online</small>
+          </div>
+          <!-- Reply language. Inside the Android app the app passes ?lang=..., matching its own setting. -->
+          <select class="lang-select" id="langSelect" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="bn">বাংলা</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+          <button class="head-btn icon-btn" id="topicsBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Topics" title="Topics">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <button class="head-btn icon-btn" id="closeBtn" type="button" aria-label="Close chat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="panel" id="panel" hidden></div>
+        </div>
+        <div id="log" aria-live="polite"></div>
+        <form id="form">
+          <div class="input-wrap">
+            <input id="question" maxlength="500" aria-label="Type your question" placeholder="Type your question..." autocomplete="off" required>
+            <!-- Voice input: speech becomes text in the box, to check before sending. -->
+            <button class="mic" id="mic" type="button" aria-label="Speak your question" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            </button>
+          </div>
+          <button class="send" id="send" type="submit" aria-label="Send">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <aside class="preview-note">
+    <h2>Mobile preview</h2>
+    <p>This is how the help chat looks inside the Citizen App on a phone.</p>
+    <p>Tap the round chat button at the bottom right: the chat opens as a pop-up window above it. Tap it again (or the arrow) to close.</p>
+    <p>On a narrow screen (a phone, or the browser's device toolbar) the frame disappears and the app fills the screen.</p>
+  </aside>
+
+  <script>
+    // Chat-only mode for the Android app: /?embed=1 (no phone frame, no mock home screen).
+    const EMBED = new URLSearchParams(location.search).has("embed");
+    if (EMBED) document.documentElement.classList.add("embed");
+
+    // Words for "near", toilets and vehicles, so location is only asked for "nearest toilet / van" questions.
+    const NEAR_ME = /\b(near|nearest|nearby|nearer|closest|close|around|paas|kache|kachhe|nazdeek|nazdik|najdik|vicinity)\b/i;
+    const TOILET = /toilet|washroom|restroom|bathroom|lavatory|\bloo\b|urinal|sulabh|shauchal|sauchal|shouchagar|pakhana|paikhana|potty|latrine|\bpee\b/i;
+    // Garbage vehicles send live coordinates: "nearest van" and "my van" are sorted by distance.
+    const VEHICLE = /van|vehic|truck|lorry|gaadi|gadi|gari|tipper|dumper|compactor|tractor/i;
+    const MINE = /\b(my|mine|mera|meri|mere|amar)\b|\bmy(?=[a-z])/i;
+    // The same in Bengali and Hindi script (no \b: it does not work with these scripts).
+    const NEAR_LOCAL = /কাছে|কাছাকাছি|নিকট|পাশে|पास|नज़दीक|नजदीक|करीब/;
+    const TOILET_LOCAL = /শৌচ|টয়লেট|বাথরুম|পায়খানা|শৌচালয়|शौचालय|टॉयलेट|बाथरूम|सुलभ/;
+    const VEHICLE_LOCAL = /গাড়ি|গাড়ী|ভ্যান|ট্রাক|गाड़ी|गाडी|वाहन|वैन|ट्रक/;
+    const MINE_LOCAL = /আমার|मेरा|मेरी|मेरे/;
+    function wantsLocation(text) {
+      const near = NEAR_ME.test(text) || NEAR_LOCAL.test(text);
+      const toilet = TOILET.test(text) || TOILET_LOCAL.test(text);
+      const vehicle = VEHICLE.test(text) || VEHICLE_LOCAL.test(text);
+      const mine = MINE.test(text) || MINE_LOCAL.test(text);
+      return (toilet && near) || (vehicle && (near || mine));
+    }
+
+    // ---------- language ----------
+    // Texts of this page itself. The bot's replies are translated by the server (data/i18n).
+    const UI = {
+      bn: {
+        "Citizen Help": "নাগরিক সহায়তা", "Online": "অনলাইন", "Topics": "বিষয়", "Today": "আজ",
+        "Type your question...": "আপনার প্রশ্ন লিখুন...", "Speak your question": "প্রশ্নটি বলুন",
+        "Hi! Need help? Ask me anything about city services.": "নমস্কার! সাহায্য দরকার? শহরের পরিষেবা নিয়ে যেকোনো প্রশ্ন করুন।",
+        "WELCOME": "নমস্কার! আমি অভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, শহরের তথ্য, শহরে কীভাবে যাবেন, এবং জেলা ও জোন নিয়ে সাহায্য করতে পারি।\n\nনিজের ভাষায় জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
+        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
+        "Use this date": "এই তারিখ", "Camera": "ক্যামেরা", "Gallery": "গ্যালারি", "Listening…": "শুনছি… বলুন",
+        "What would be sent to the API": "API-তে যা পাঠানো হতো",
+        "Unable to connect right now. Please try again.": "এখন সংযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।",
+        "Something went wrong. Please try again.": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+        "VOICE_INSECURE": "ভয়েস ইনপুট শুধু নিরাপদ (https) ঠিকানায় বা সিটিজেন অ্যাপের ভেতরে কাজ করে। অনুগ্রহ করে প্রশ্নটি লিখুন।",
+        "VOICE_UNSUPPORTED": "এই ব্রাউজারে ভয়েস ইনপুট কাজ করে না। Chrome ব্যবহার করুন, অথবা প্রশ্নটি লিখুন।",
+        "VOICE_BLOCKED": "মাইক্রোফোনের অনুমতি বন্ধ আছে। ভয়েস ইনপুটের জন্য ব্রাউজার সেটিংসে মাইক্রোফোন চালু করুন।",
+        "VOICE_SILENT": "কিছু শোনা যায়নি। মাইক ট্যাপ করে আবার বলুন।",
+        "VOICE_NETWORK": "ভয়েস ইনপুটের জন্য ইন্টারনেট সংযোগ দরকার।"
+      },
+      hi: {
+        "Citizen Help": "नागरिक सहायता", "Online": "ऑनलाइन", "Topics": "विषय", "Today": "आज",
+        "Type your question...": "अपना सवाल लिखें...", "Speak your question": "अपना सवाल बोलें",
+        "Hi! Need help? Ask me anything about city services.": "नमस्ते! मदद चाहिए? शहर की सेवाओं के बारे में कुछ भी पूछें।",
+        "WELCOME": "नमस्ते! मैं शिकायतें, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, शहर की जानकारी, शहर कैसे पहुँचें, और ज़िले व ज़ोन के बारे में मदद कर सकता हूँ।\n\nअपने शब्दों में पूछें, या कोई सुझाव टैप करें:",
+        "What you can ask": "आप क्या पूछ सकते हैं", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
+        "Use this date": "यह तारीख", "Camera": "कैमरा", "Gallery": "गैलरी", "Listening…": "सुन रहा हूँ… बोलिए",
+        "What would be sent to the API": "API को क्या भेजा जाता",
+        "Unable to connect right now. Please try again.": "अभी कनेक्ट नहीं हो पा रहा। फिर कोशिश करें।",
+        "Something went wrong. Please try again.": "कुछ गड़बड़ हुई। फिर कोशिश करें।",
+        "VOICE_INSECURE": "वॉइस इनपुट केवल सुरक्षित (https) पते पर या सिटिज़न ऐप के अंदर काम करता है। कृपया सवाल लिखें।",
+        "VOICE_UNSUPPORTED": "इस ब्राउज़र में वॉइस इनपुट काम नहीं करता। Chrome इस्तेमाल करें, या सवाल लिखें।",
+        "VOICE_BLOCKED": "माइक्रोफ़ोन की अनुमति बंद है। वॉइस इनपुट के लिए ब्राउज़र सेटिंग में माइक्रोफ़ोन चालू करें।",
+        "VOICE_SILENT": "कुछ सुनाई नहीं दिया। माइक टैप करके फिर बोलें।",
+        "VOICE_NETWORK": "वॉइस इनपुट के लिए इंटरनेट कनेक्शन चाहिए।"
+      }
+    };
+    const ENGLISH = {
+      "WELCOME": "Hello! I can help with complaints, garbage vehicles, public toilets, blood donors, city information, how to reach the city, and districts and zones.\n\nAsk in your own words, or tap a suggestion:",
+      "{n} questions": "{n} questions",
+      "VOICE_INSECURE": "Voice input works on a secure (https) address or inside the Citizen App. Please type your question.",
+      "VOICE_UNSUPPORTED": "Voice input doesn't work in this browser. Please use Chrome, or type your question.",
+      "VOICE_BLOCKED": "Microphone access is blocked. Allow the microphone in your browser settings to use voice input.",
+      "VOICE_SILENT": "I didn't hear anything. Tap the mic and speak again.",
+      "VOICE_NETWORK": "Voice input needs an internet connection."
+    };
+    const SPEECH_LOCALE = { en: "en-IN", bn: "bn-IN", hi: "hi-IN" };
+    function t(key) { return (UI[lang] || {})[key] || ENGLISH[key] || key; }
+
+    function savedLang() {
+      try { return localStorage.getItem("chatLang"); } catch { return null; }
+    }
+    let lang = new URLSearchParams(location.search).get("lang") || savedLang() || "en";
+    if (!["en", "bn", "hi"].includes(lang)) lang = "en";
+
+    const $ = id => document.getElementById(id);
+    const log = $("log"), panel = $("panel"), topicsBtn = $("topicsBtn"), input = $("question"), send = $("send");
+    const sheet = $("sheet"), fab = $("fab"), fabHint = $("fabHint");
+    let QUESTIONS = [];
+    let started = false;
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function tick() {
+      const now = new Date();
+      $("clock").textContent = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
+    }
+    tick(); setInterval(tick, 30000);
+
+    // ---------- open / close the chat ----------
+    function hideHint() { fabHint.remove(); }
+    $("hintClose").addEventListener("click", event => { event.stopPropagation(); hideHint(); });
+    fabHint.addEventListener("click", () => openChat());
+
+    function openChat(question) {
+      if (fabHint.isConnected) hideHint();
+      if (!started) welcome();
+      sheet.classList.add("open");
+      fab.setAttribute("aria-expanded", "true");
+      if (question) sendMessage(question);
+      else setTimeout(() => input.focus(), 300);
+    }
+    function closeChat() {
+      closePanel();
+      if (EMBED) {
+        // Inside the Android app: the app closes the chat screen.
+        if (window.AndroidChat && window.AndroidChat.close) window.AndroidChat.close();
+        else history.back();
+        return;
+      }
+      sheet.classList.remove("open");
+      fab.setAttribute("aria-expanded", "false");
+      fab.focus();
+    }
+    fab.addEventListener("click", () => sheet.classList.contains("open") ? closeChat() : openChat());
+    $("closeBtn").addEventListener("click", closeChat);
+
+    // ---------- chat ----------
+    function getLocation() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+          () => resolve(null),
+          { timeout: 8000, maximumAge: 60000 }
+        );
+      });
+    }
+
+    // During a registration the server sends a `state`; it goes back with the next message.
+    let flowState = null;
+    let activeControls = null;
+    const DEFAULT_PLACEHOLDER = "Type your question...";
+
+    // Hidden photo pickers for "Submit with photo": one opens the camera, one the gallery.
+    let pendingPhotoOption = null, pendingPhotoLabel = null;
+    function photoPicker(useCamera) {
+      const picker = el("input");
+      picker.type = "file";
+      picker.accept = "image/*";
+      if (useCamera) picker.setAttribute("capture", "environment");
+      picker.hidden = true;
+      document.body.appendChild(picker);
+      picker.addEventListener("change", () => {
+        const file = picker.files && picker.files[0];
+        picker.value = "";
+        if (file && pendingPhotoOption) sendMessage(pendingPhotoOption, file, pendingPhotoLabel);
+      });
+      return picker;
+    }
+    const cameraPicker = photoPicker(true), galleryPicker = photoPicker(false);
+
+    async function ask(message, wantsLocation, photo) {
+      try {
+        let response;
+        if (photo) {
+          const form = new FormData();
+          form.append("message", message);
+          form.append("state", flowState || "");
+          form.append("photo", photo);
+          form.append("lang", lang);
+          response = await fetch("/chat/photo", { method: "POST", body: form });
+        } else {
+          const body = { message, lang };
+          if (flowState) body.state = flowState;
+          else if (wantsLocation) Object.assign(body, await getLocation() || {});
+          response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+        }
+        const data = await response.json();
+        if (!response.ok) {
+          // e.g. photo too large: keep the registration going so the citizen can try again
+          return { answer: typeof data.detail === "string" ? data.detail : t("Something went wrong. Please try again."), keepState: true };
+        }
+        return data;
+      } catch {
+        return { answer: t("Unable to connect right now. Please try again."), keepState: true };
+      }
+    }
+
+    // Buttons, date picker or text prompt the server asked for (registration steps).
+    function inputControls(spec) {
+      const box = el("div", "chips");
+      if (spec.type === "date") {
+        const date = el("input", "date-input");
+        date.type = "date";
+        date.max = new Date().toISOString().slice(0, 10);
+        const use = el("button", "chip chip-primary", t("Use this date"));
+        use.type = "button";
+        use.addEventListener("click", () => { if (date.value) sendMessage(date.value); else date.focus(); });
+        box.append(date, use);
+      }
+      (spec.options || []).forEach((option, i) => {
+        const label = (spec.labels && spec.labels[i]) || option;
+        if (option === spec.photo_option) {
+          // Two ways to add the photo: take one now, or pick one already on the phone.
+          [["\ud83d\udcf7 " + t("Camera"), cameraPicker], ["\ud83d\uddbc\ufe0f " + t("Gallery"), galleryPicker]].forEach(([text, picker]) => {
+            const chip = el("button", "chip chip-primary", text);
+            chip.type = "button";
+            chip.title = label;
+            chip.addEventListener("click", () => { pendingPhotoOption = option; pendingPhotoLabel = label; picker.click(); });
+            box.appendChild(chip);
+          });
+          return;
+        }
+        const primary = spec.type === "confirm" && option !== "Cancel";
+        const chip = el("button", "chip" + (primary ? " chip-primary" : ""), label);
+        chip.type = "button";
+        chip.addEventListener("click", () => sendMessage(option, null, label));
+        box.appendChild(chip);
+      });
+      input.placeholder = spec.type === "text" && spec.placeholder ? spec.placeholder : t(DEFAULT_PLACEHOLDER);
+      return box;
+    }
+
+    function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+    // Chips send `values` (what the bot matches on) and show `labels` (the citizen's language).
+    function chips(values, labels) {
+      const row = el("div", "chips");
+      values.forEach((value, i) => {
+        const label = (labels && labels[i]) || value;
+        const chip = el("button", "chip", label);
+        chip.type = "button";
+        chip.addEventListener("click", () => sendMessage(value, null, label));
+        row.appendChild(chip);
+      });
+      return row;
+    }
+
+    function addUser(text, photo) {
+      const bubble = el("div", "msg user", text);
+      if (photo) {
+        const img = el("img");
+        img.alt = photo.name;
+        img.src = URL.createObjectURL(photo);
+        bubble.appendChild(img);
+      }
+      log.appendChild(bubble);
+      scrollDown();
+    }
+
+    function notice(text) { log.appendChild(el("div", "msg notice", text)); scrollDown(); }
+
+    function fillBot(bubble, data) {
+      bubble.className = "msg bot";
+      bubble.textContent = data.answer || "Unable to retrieve the information right now.";
+      if (data.note) bubble.appendChild(el("div", "note", data.note));
+      if (data.suggestions && data.suggestions.length) bubble.appendChild(chips(data.suggestions, data.suggestion_labels));
+      if (!data.keepState) flowState = data.state || null;
+      if (!flowState) input.placeholder = t(DEFAULT_PLACEHOLDER);
+      if (data.input) {
+        activeControls = inputControls(data.input);
+        bubble.appendChild(activeControls);
+      }
+      if (data.request_preview) {
+        // Dummy mode: show exactly what would be sent to the API, for testing.
+        const details = el("details", "preview");
+        details.append(el("summary", "", t("What would be sent to the API")),
+                       el("pre", "", JSON.stringify(data.request_preview, null, 2)));
+        bubble.appendChild(details);
+      }
+      const meta = el("div", "meta");
+      meta.append("API: ", el("code", "", data.api_used || (data.answer_guide ? "none (direct reply)" : "none")));
+      if (data.answer_guide) meta.append(" · guide: ", el("code", "", data.answer_guide));
+      if (data.dummy_data) meta.append(" ", el("span", "badge", "Dummy data"));
+      bubble.appendChild(meta);
+      scrollDown();
+    }
+
+    // `text` is sent to the bot; `shown` is what appears in the chat (a button's label).
+    async function sendMessage(text, photo, shown) {
+      text = text.trim();
+      if (!text) return;
+      closePanel();
+      stopListening();
+      // Buttons from the previous step can't be used again.
+      if (activeControls) activeControls.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
+      activeControls = null;
+      addUser(shown || text, photo);
+      const bubble = el("div", "msg bot typing");
+      bubble.setAttribute("aria-label", "Typing");
+      bubble.append(el("i"), el("i"), el("i"));
+      log.appendChild(bubble);
+      scrollDown();
+      send.disabled = true;
+      const data = await ask(text, wantsLocation(text), photo);
+      send.disabled = false;
+      fillBot(bubble, data);
+    }
+
+    function firstQuestionPerTopic(limit) {
+      const seen = new Set(), out = [];
+      for (const q of QUESTIONS) {
+        if (!seen.has(q.topic)) { seen.add(q.topic); out.push(q); }
+      }
+      return out.slice(0, limit);
+    }
+
+    function welcome() {
+      started = true;
+      log.appendChild(el("div", "day", t("Today")));
+      const hello = el("div", "msg bot", t("WELCOME"));
+      const ideas = firstQuestionPerTopic(4);
+      if (ideas.length) hello.appendChild(chips(ideas.map(q => q.question), ideas.map(q => q.label || q.question)));
+      log.appendChild(hello);
+    }
+
+    // ---------- Topics panel ----------
+    function topicNames() { return [...new Set(QUESTIONS.map(q => q.topic))]; }
+
+    function showTopics() {
+      panel.innerHTML = "";
+      panel.appendChild(el("h2", "", t("What you can ask")));
+      const list = el("div", "topic-list");
+      topicNames().forEach(topic => {
+        const inTopic = QUESTIONS.filter(q => q.topic === topic);
+        const button = el("button", "topic", inTopic[0].topic_label || topic);
+        button.type = "button";
+        button.appendChild(el("small", "", t("{n} questions").replace("{n}", inTopic.length)));
+        button.addEventListener("click", () => showQuestions(topic));
+        list.appendChild(button);
+      });
+      panel.appendChild(list);
+    }
+
+    function showQuestions(topic) {
+      panel.innerHTML = "";
+      const back = el("button", "back", t("← All topics"));
+      back.type = "button";
+      back.addEventListener("click", showTopics);
+      const inTopic = QUESTIONS.filter(q => q.topic === topic);
+      panel.append(back, el("h2", "", inTopic[0].topic_label || topic));
+      const list = el("div", "q-list");
+      inTopic.forEach(q => {
+        const button = el("button", "q", q.label || q.question);
+        button.type = "button";
+        button.addEventListener("click", () => sendMessage(q.question, null, q.label));
+        list.appendChild(button);
+      });
+      panel.appendChild(list);
+      back.focus();
+    }
+
+    function openPanel() { showTopics(); panel.hidden = false; topicsBtn.setAttribute("aria-expanded", "true"); }
+    function closePanel() { panel.hidden = true; topicsBtn.setAttribute("aria-expanded", "false"); }
+
+    topicsBtn.addEventListener("click", event => {
+      event.stopPropagation();
+      panel.hidden ? openPanel() : closePanel();
+    });
+    // Clicks inside the panel replace its content, so stop them here instead of
+    // checking panel.contains() on a button that is no longer in the page.
+    panel.addEventListener("click", event => event.stopPropagation());
+    document.addEventListener("click", () => { if (!panel.hidden) closePanel(); });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      if (!panel.hidden) closePanel();
+      else if (sheet.classList.contains("open")) closeChat();
+    });
+
+    $("form").addEventListener("submit", event => {
+      event.preventDefault();
+      const text = input.value;
+      input.value = "";
+      sendMessage(text);
+      input.focus();
+    });
+
+    // Links straight into the chat: /#chat opens it, /#ask=<question> opens it and asks.
+    // /?embed=1 is the chat alone, full screen, for opening inside the Android app.
+    function openFromLink() {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      if (hash.startsWith("ask=")) openChat(hash.slice(4));
+      else if (hash === "chat" || EMBED) openChat();
+    }
+
+    // ---------- voice input ----------
+    // In the Android app, the app's own speech recognizer is used (window.AndroidChat.startVoice),
+    // and it calls back window.onVoiceResult(text). In Chrome, the browser's speech recognition.
+    const mic = $("mic");
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognizer = null, listening = false, placeholderBefore = "";
+
+    function setListening(on) {
+      listening = on;
+      mic.classList.toggle("listening", on);
+      mic.setAttribute("aria-pressed", String(on));
+      if (on) { placeholderBefore = input.placeholder; input.placeholder = t("Listening…"); }
+      else if (placeholderBefore) { input.placeholder = placeholderBefore; placeholderBefore = ""; }
+    }
+    function stopListening() { if (recognizer && listening) recognizer.stop(); }
+
+    mic.addEventListener("click", () => {
+      if (window.AndroidChat && window.AndroidChat.startVoice) {
+        setListening(true);
+        window.AndroidChat.startVoice(SPEECH_LOCALE[lang]);
+        return;
+      }
+      if (!Recognition) return notice(t("VOICE_UNSUPPORTED"));
+      if (!window.isSecureContext) return notice(t("VOICE_INSECURE"));
+      if (listening) return stopListening();
+      recognizer = new Recognition();
+      recognizer.lang = SPEECH_LOCALE[lang];
+      recognizer.interimResults = true;
+      recognizer.maxAlternatives = 1;
+      const before = input.value.trim();
+      recognizer.onresult = event => {
+        let heard = "";
+        for (const result of event.results) heard += result[0].transcript;
+        input.value = (before ? before + " " : "") + heard.trim();
+      };
+      recognizer.onerror = event => {
+        setListening(false);
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") notice(t("VOICE_BLOCKED"));
+        else if (event.error === "no-speech") notice(t("VOICE_SILENT"));
+        else if (event.error === "network") notice(t("VOICE_NETWORK"));
+      };
+      recognizer.onend = () => { setListening(false); input.focus(); };
+      try { recognizer.start(); setListening(true); } catch { setListening(false); }
+    });
+    // Called by the Android app with what was heard.
+    window.onVoiceResult = text => { setListening(false); if (text) { input.value = text; input.focus(); } };
+    window.onVoiceError = () => { setListening(false); notice(t("VOICE_SILENT")); };
+
+    // ---------- language switch ----------
+    const langSelect = $("langSelect");
+    function loadQuestions() {
+      return fetch("/questions?lang=" + lang).then(r => r.json()).then(q => { QUESTIONS = q; }).catch(() => { QUESTIONS = []; });
+    }
+    function applyLang() {
+      document.documentElement.lang = lang;
+      langSelect.value = lang;
+      document.querySelectorAll("[data-t]").forEach(node => { node.textContent = t(node.dataset.t); });
+      topicsBtn.setAttribute("aria-label", t("Topics"));
+      topicsBtn.title = t("Topics");
+      if (!flowState && !listening) input.placeholder = t(DEFAULT_PLACEHOLDER);
+      mic.setAttribute("aria-label", t("Speak your question"));
+    }
+    langSelect.addEventListener("change", () => {
+      lang = langSelect.value;
+      try { localStorage.setItem("chatLang", lang); } catch { /* private mode: not remembered */ }
+      applyLang();
+      loadQuestions();
+    });
+    applyLang();
+    loadQuestions().finally(openFromLink);
+  </script>
+</body>
+</html>

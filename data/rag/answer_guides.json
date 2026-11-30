@@ -12,7 +12,8 @@
         "What complaints are available?",
         "List of complaint types",
         "What kind of complaints can I file?",
-        "Complaint categories"
+        "Complaint categories",
+        "Complaints"
       ],
       "intro": "You can raise complaints in these {count} categories:",
       "item": [
@@ -27,7 +28,8 @@
       "api": "grievance_types",
       "examples": [
         "What types of cleanliness issues can I report?",
-        "What cleanliness problems can I complain about?"
+        "What cleanliness problems can I complain about?",
+        "What sanitation problems can I report?"
       ],
       "prepare": "cleanliness_only",
       "intro": "These cleanliness issues can be reported:",
@@ -66,7 +68,34 @@
         "There is a pothole on the road",
         "How do I complain about garbage?",
         "I want to report a problem in my area",
-        "Kachra nahi uthaya"
+        "Kachra nahi uthaya",
+        "Garbage lying on the road",
+        "Garbage is piled up here",
+        "Mosquito breeding in my area",
+        "Water logging on my street",
+        "The garbage vehicle did not come",
+        "Garbage not collected for many days",
+        "The collector did not come to my house",
+        "Collector did not visit my lane"
+      ]
+    },
+    {
+      "id": "register_complaint",
+      "api": null,
+      "flow": "grievance",
+      "reply": "To register a complaint, open Complaints in the Citizen App.",
+      "examples": [
+        "Register a complaint",
+        "I want to register a complaint",
+        "File a complaint",
+        "Lodge a complaint",
+        "Raise a complaint",
+        "Submit a complaint",
+        "I want to file a complaint",
+        "Register a grievance",
+        "How do I raise a complaint?",
+        "Complaint register karna hai",
+        "Make a new complaint"
       ]
     },
     {
@@ -78,7 +107,8 @@
         "Track my complaint",
         "Complaint status",
         "What happened to my complaint?",
-        "Any update on my complaint?"
+        "Any update on my complaint?",
+        "My complaints"
       ],
       "intro": "Here are your {count} complaint(s), latest first:",
       "item": [
@@ -134,7 +164,8 @@
         "Which complaints are still open?",
         "Is anything pending?",
         "Any pending complaints?",
-        "Is my complaint still open?"
+        "Is my complaint still open?",
+        "Which complaints are unresolved?"
       ],
       "prepare": "pending_only",
       "intro": "These complaints are still pending:",
@@ -151,15 +182,15 @@
         "Where are the garbage vehicles?",
         "Where are the collection vehicles right now?",
         "Show the current garbage vehicle locations.",
-        "Where is my garbage van?",
-        "Where is the nearest garbage van?",
-        "Which garbage vehicle is near me?",
         "Where is the garbage truck?",
         "Garbage van location",
         "When will the garbage vehicle come?",
         "Garbage",
         "Garbage collection time",
-        "What time does the garbage vehicle come?"
+        "What time does the garbage vehicle come?",
+        "Garbage van location now",
+        "Is the garbage van coming?",
+        "Garbage pickup time"
       ],
       "intro": "{count} garbage vehicle(s) are out right now:",
       "item": [
@@ -170,9 +201,56 @@
       "hide_fields": [
         "driverName",
         "latitude",
-        "longitude"
+        "longitude",
+        "lat",
+        "lng",
+        "lon",
+        "long"
       ],
       "empty": "No garbage vehicles are out right now."
+    },
+    {
+      "id": "garbage_vehicles_nearest",
+      "api": "garbage_vehicles",
+      "when": "near_or_mine",
+      "prepare": "sort_by_distance",
+      "examples": [
+        "Where is my garbage van?",
+        "Where is the nearest garbage van?",
+        "Which garbage vehicle is near me?",
+        "Is there a garbage vehicle near me?",
+        "Is the garbage van near my house?",
+        "How far is the garbage van?",
+        "Nearest garbage truck",
+        "Garbage van near me"
+      ],
+      "intro": "Garbage vehicles, nearest first:",
+      "item": [
+        "{vehicleNumber} – {area} ({status}), {distance_km} km away",
+        "{vehicleNumber} – {distance_km} km away",
+        "{vehicleNumber} – {area} ({status})",
+        "{vehicleNumber}"
+      ],
+      "item_fallback": "{count} garbage vehicle record(s) found. The vehicle data format is not documented yet, so details cannot be shown.",
+      "hide_fields": [
+        "driverName",
+        "latitude",
+        "longitude",
+        "lat",
+        "lng",
+        "lon",
+        "long"
+      ],
+      "no_location": "Your location is not available, so the vehicles are not sorted by distance. Allow location access to see the nearest one.",
+      "no_coords": "The vehicle data has no live location right now, so distance cannot be calculated.",
+      "empty": "No garbage vehicles are out right now.",
+      "notes_when": {
+        "personal": "Garbage vehicles are not assigned to individual houses, so the vehicle nearest to you is shown."
+      },
+      "limit": 1,
+      "limit_intro": "The nearest garbage vehicle to you:",
+      "style": "lines",
+      "tip": "Ask \"Where are the garbage vehicles?\" to see all of them."
     },
     {
       "id": "toilets_list",
@@ -185,7 +263,9 @@
         "Where is a washroom?",
         "List of public toilets",
         "Where can I pee?",
-        "I need a toilet"
+        "I need a toilet",
+        "Pay and use toilet",
+        "Sulabh toilet"
       ],
       "intro": "Here are {count} public toilets:",
       "item": [
@@ -241,9 +321,14 @@
         "{group} ({count}): {names}"
       ],
       "hide_fields": [
-        "bD_Mobile",
-        "bD_Email",
-        "bD_Address"
+        "bD_Mo_NO",
+        "bD_Emailid",
+        "bD_Address",
+        "bD_Age",
+        "bD_Gender",
+        "bD_LBD_Date",
+        "reg_Datetime",
+        "bdR_Id"
       ],
       "empty": "No registered blood donors were found.",
       "tip": "To filter, ask for a group, for example: Find O+ donors."
@@ -264,9 +349,14 @@
         "{bD_Name}"
       ],
       "hide_fields": [
-        "bD_Mobile",
-        "bD_Email",
-        "bD_Address"
+        "bD_Mo_NO",
+        "bD_Emailid",
+        "bD_Address",
+        "bD_Age",
+        "bD_Gender",
+        "bD_LBD_Date",
+        "reg_Datetime",
+        "bdR_Id"
       ],
       "empty": "No registered donors with blood group {group} were found.",
       "when": "blood_group"
@@ -299,7 +389,11 @@
         "Famous food of the city",
         "Population of the city",
         "Famous monuments in the city",
-        "What civic services does the city provide?"
+        "What civic services does the city provide?",
+        "Famous food of the city",
+        "Festivals of the city",
+        "Nature spots in the city",
+        "Heritage places"
       ],
       "prepare": "html_to_text",
       "style": "paragraphs",
@@ -397,19 +491,56 @@
         "Show my notifications",
         "Any new alerts?",
         "Latest announcements",
-        "Do I have any notifications?"
+        "Do I have any notifications?",
+        "Any news?"
       ]
     },
     {
-      "id": "collection_history",
-      "api": null,
-      "reply": "This chatbot can't show when garbage was collected from your house yet. You can ask where the garbage vehicles are right now, or report garbage that was not collected.",
+      "id": "collection_latest",
+      "api": "collection_history",
+      "prepare": "latest_only",
+      "style": "lines",
       "examples": [
         "When was my garbage collected?",
-        "Garbage collection history",
+        "When was my house last scanned?",
+        "Last garbage collection date",
+        "Was my garbage collected today?",
         "Was garbage collected from my house?",
-        "Collection history of my house"
-      ]
+        "When did the garbage van last come to my house?",
+        "What is the last date my house was scanned?",
+        "Did the collector come to my house?",
+        "Has my house been scanned?",
+        "Was my house scanned this week?"
+      ],
+      "intro": "Last garbage collection at your house:",
+      "item": [
+        "{scanDate} at {scanTime}: {status} – {remark}",
+        "{scanDate} at {scanTime}: {status}, {wasteType} (vehicle {vehicleNumber})",
+        "{scanDate}: {status}"
+      ],
+      "empty": "No garbage collection has been recorded for your house yet.",
+      "tip": "Ask \"Show my garbage collection history\" to see earlier days."
+    },
+    {
+      "id": "collection_history",
+      "api": "collection_history",
+      "examples": [
+        "Garbage collection history",
+        "Show my garbage collection history",
+        "Collection history of my house",
+        "Show all scans of my house",
+        "Garbage collection record",
+        "On which dates was my garbage collected?",
+        "Dates when my garbage was collected",
+        "List of collection dates"
+      ],
+      "intro": "Garbage collection at your house, latest first:",
+      "item": [
+        "{scanDate} at {scanTime}: {status} – {remark}",
+        "{scanDate} at {scanTime}: {status}, {wasteType} (vehicle {vehicleNumber})",
+        "{scanDate}: {status}"
+      ],
+      "empty": "No garbage collection has been recorded for your house yet."
     },
     {
       "id": "citizen_details",
@@ -420,7 +551,65 @@
         "Show my profile",
         "What is my address in the app?",
         "Which ward am I registered in?",
-        "My citizen details"
+        "My citizen details",
+        "Show my details",
+        "Which ULB am I under?",
+        "What is my ward?",
+        "What is my registered phone number?"
+      ]
+    },
+    {
+      "id": "blood_donor_register",
+      "api": null,
+      "reply": "To register as a blood donor, open Blood Donor in the Citizen App and choose Register. You will need your blood group, age and the date you last donated. This chatbot cannot register you itself.",
+      "examples": [
+        "How do I register as a blood donor?",
+        "I want to become a blood donor",
+        "I want to donate blood",
+        "Blood donor registration",
+        "Sign me up as a donor",
+        "I want to donate my blood",
+        "Can I donate blood?",
+        "How to register for blood donation?"
+      ],
+      "flow": "blood_donor"
+    },
+    {
+      "id": "blood_request",
+      "api": null,
+      "reply": "To ask a donor for blood, open Blood Donor in the Citizen App, choose a donor and tap Request. The app notifies the donor for you. This chatbot cannot send the request itself, and it never shows donors' phone numbers.",
+      "examples": [
+        "Send a blood request to a donor",
+        "Request blood from a donor",
+        "Contact a blood donor",
+        "Notify the donor",
+        "Call a blood donor",
+        "Blood donor phone number"
+      ]
+    },
+    {
+      "id": "city_idea",
+      "api": null,
+      "reply": "You can share an idea or suggestion for your city in My City – My Idea in the Citizen App. This chatbot cannot submit it for you.",
+      "examples": [
+        "I have an idea for my city",
+        "Submit a suggestion for the city",
+        "My city my idea",
+        "Give a suggestion",
+        "Share feedback about the city",
+        "I want to suggest something"
+      ]
+    },
+    {
+      "id": "toilet_feedback",
+      "api": null,
+      "reply": "To give feedback on a public toilet, open Toilet Locator in the Citizen App, choose the toilet and tap Feedback. To report a dirty toilet as a complaint, ask \"Which issues can I report?\".",
+      "examples": [
+        "Give feedback on a public toilet",
+        "Toilet feedback",
+        "Rate the toilet",
+        "Review a public toilet",
+        "How was the toilet"
       ]
     },
     {
@@ -464,7 +653,35 @@
         "dude",
         "buddy",
         "friend",
-        "ji"
+        "ji",
+        "hlo",
+        "hellow",
+        "hai",
+        "yo",
+        "gm",
+        "salaam",
+        "salam",
+        "assalamualaikum",
+        "adab",
+        "নমস্কার",
+        "নমস্তে",
+        "হ্যালো",
+        "হাই",
+        "সুপ্রভাত",
+        "শুভ",
+        "সকাল",
+        "দাদা",
+        "দিদি",
+        "नमस्ते",
+        "नमस्कार",
+        "हेलो",
+        "हैलो",
+        "हाय",
+        "सुप्रभात",
+        "शुभ",
+        "प्रभात",
+        "भैया",
+        "जी"
       ],
       "reply": "Hello! I can help with complaints, garbage vehicles, public toilets, blood donors, city information, how to reach the city, and districts and zones. What would you like to know?"
     },
@@ -502,7 +719,31 @@
         "dude",
         "buddy",
         "friend",
-        "ji"
+        "ji",
+        "u",
+        "tq",
+        "thnx",
+        "thanx",
+        "thanku",
+        "tnx",
+        "thnks",
+        "thanq",
+        "ধন্যবাদ",
+        "অনেক",
+        "থ্যাংক",
+        "থ্যাঙ্কস",
+        "ঠিক",
+        "আছে",
+        "বিদায়",
+        "ভালো",
+        "धन्यवाद",
+        "शुक्रिया",
+        "बहुत",
+        "थैंक्स",
+        "ठीक",
+        "है",
+        "अलविदा",
+        "अच्छा"
       ],
       "reply": "You're welcome! Ask me anything else about your city's services."
     },
@@ -522,7 +763,21 @@
         "work",
         "me",
         "please",
-        "i"
+        "i",
+        "সাহায্য",
+        "হেল্প",
+        "কি",
+        "করতে",
+        "পারো",
+        "পারেন",
+        "মেনু",
+        "मदद",
+        "सहायता",
+        "क्या",
+        "कर",
+        "सकते",
+        "हो",
+        "मेनू"
       ],
       "reply": "I can answer questions about: complaint categories and your complaint status, where the garbage vehicles are, public toilets near you, registered blood donors, information about your city, how to reach the city, and districts and zones. Try asking \"Where is the nearest public toilet?\""
     }

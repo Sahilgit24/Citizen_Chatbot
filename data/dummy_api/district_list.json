@@ -5,27 +5,33 @@
   "districtList": [
     {
       "disid": 1,
-      "districtName": "Kolkata"
+      "districtName": "Kolkata",
+      "districtNameMar": "কলকাতা"
     },
     {
       "disid": 2,
-      "districtName": "Howrah"
+      "districtName": "Howrah",
+      "districtNameMar": "হাওড়া"
     },
     {
       "disid": 3,
-      "districtName": "North 24 Parganas"
+      "districtName": "North 24 Parganas",
+      "districtNameMar": "উত্তর ২৪ পরগনা"
     },
     {
       "disid": 4,
-      "districtName": "South 24 Parganas"
+      "districtName": "South 24 Parganas",
+      "districtNameMar": "দক্ষিণ ২৪ পরগনা"
     },
     {
       "disid": 5,
-      "districtName": "Hooghly"
+      "districtName": "Hooghly",
+      "districtNameMar": "হুগলি"
     },
     {
       "disid": 6,
-      "districtName": "Nadia"
+      "districtName": "Nadia",
+      "districtNameMar": "নদিয়া"
     }
   ]
 }

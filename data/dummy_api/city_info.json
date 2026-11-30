@@ -1,19 +1,85 @@
 {
   "code": 200,
   "status": "Success",
-  "message": "City Info fetched successfully",
+  "message": "Get City Information Successfully Done",
   "cityInfoDetails": [
     {
-      "title": "About the City",
-      "cityinfo": "<p>Kolkata is the capital of West Bengal, on the east bank of the <b>Hooghly River</b>. It is known for its culture, festivals and food.</p>"
+      "cityinfo": "<p>Kolkata is the capital of West Bengal, on the east bank of the <b>Hooghly River</b>. The municipal corporation runs door-to-door garbage collection, public toilets and a citizen grievance helpline.</p>",
+      "title": "My City",
+      "cityAttractionId": 1,
+      "cityAttraction": "City Info",
+      "cityImages": [
+        {
+          "cityImgId": 10,
+          "cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/city_1.png",
+          "isActive": true
+        }
+      ]
     },
     {
+      "cityinfo": "<p>Well-known places include the Victoria Memorial, Howrah Bridge, Dakshineswar Temple and the Indian Museum.</p>",
       "title": "Heritage",
-      "cityinfo": "<p>Well-known places include the Victoria Memorial, Howrah Bridge, Dakshineswar Temple and the Indian Museum.</p>"
+      "cityAttractionId": 2,
+      "cityAttraction": "Heritage",
+      "cityImages": [
+        {
+          "cityImgId": 20,
+          "cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/city_2.png",
+          "isActive": true
+        }
+      ]
     },
     {
-      "title": "Civic Services",
-      "cityinfo": "<p>The municipal corporation runs door-to-door garbage collection, public toilets and a citizen grievance helpline.</p>"
+      "cityinfo": "<p>Visitors enjoy a tram ride, a boat trip on the river at Princep Ghat, and the book stalls of College Street.</p>",
+      "title": "Tourism",
+      "cityAttractionId": 3,
+      "cityAttraction": "Tourism",
+      "cityImages": [
+        {
+          "cityImgId": 30,
+          "cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/city_3.png",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "cityinfo": "<p>The city is famous for Durga Puja, theatre, music and literature.</p>",
+      "title": "Culture",
+      "cityAttractionId": 4,
+      "cityAttraction": "Culture",
+      "cityImages": [
+        {
+          "cityImgId": 40,
+          "cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/city_4.png",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "cityinfo": "<p>Try rosogolla, mishti doi, kathi rolls and fish curry with rice.</p>",
+      "title": "Food",
+      "cityAttractionId": 5,
+      "cityAttraction": "Food",
+      "cityImages": [
+        {
+          "cityImgId": 50,
+          "cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/city_5.png",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "cityinfo": "<p>Green spaces include the Maidan, Rabindra Sarobar lake and the Botanical Garden.</p>",
+      "title": "Nature",
+      "cityAttractionId": 6,
+      "cityAttraction": "Nature",
+      "cityImages": [
+        {
+          "cityImgId": 60,
+          "cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/city_6.png",
+          "isActive": true
+        }
+      ]
     }
   ]
 }

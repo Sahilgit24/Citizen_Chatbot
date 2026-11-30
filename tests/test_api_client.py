@@ -47,6 +47,14 @@ CASES = [
 IDS = [c[0] for c in CASES]
 
 
+@pytest.fixture(autouse=True)
+def fresh_cache():
+    """Each test starts with an empty response cache."""
+    api_client.clear_cache()
+    yield
+    api_client.clear_cache()
+
+
 def mock_http(monkeypatch, handler):
     """Route every httpx.AsyncClient created in api_client through `handler`."""
     real_client = httpx.AsyncClient
@@ -123,3 +131,63 @@ def test_non_json_response(monkeypatch, name, params):
     mock_http(monkeypatch, lambda r: httpx.Response(200, text="API Key is missing"))
     with pytest.raises(ValueError):
         call(name, params)
+
+
+def counting_api(monkeypatch, status=200, body=None):
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.path)
+        return httpx.Response(status, json=body if body is not None else DISTRICT_SAMPLE)
+
+    mock_http(monkeypatch, handler)
+    return calls
+
+
+def test_rarely_changing_answer_is_cached(monkeypatch):
+    calls = counting_api(monkeypatch)
+    async def twice():
+        first = await api_client.call_api("district_list")
+        first["districtList"].clear()  # a caller changing its copy must not change the cache
+        return await api_client.call_api("district_list")
+    second = asyncio.run(twice())
+    assert len(calls) == 1
+    assert second["districtList"], "cached copy was changed by the first caller"
+
+
+def test_citizen_specific_answer_is_never_cached(monkeypatch):
+    calls = counting_api(monkeypatch)
+    async def twice():
+        await api_client.call_api("citizen_details", {"Id": 5})
+        await api_client.call_api("citizen_details", {"Id": 5})
+    asyncio.run(twice())
+    assert len(calls) == 2
+    assert api_client.CACHE_SECONDS["grievance_status"] == 0
+
+
+def test_errors_are_not_cached(monkeypatch):
+    calls = counting_api(monkeypatch, status=401, body={"message": "API Key is missing"})
+    async def twice():
+        for _ in range(2):
+            with pytest.raises(httpx.HTTPStatusError):
+                await api_client.call_api("district_list")
+    asyncio.run(twice())
+    assert len(calls) == 2
+
+
+def test_many_requests_at_once_make_one_api_call(monkeypatch):
+    calls = counting_api(monkeypatch)
+    async def burst():
+        return await asyncio.gather(*(api_client.call_api("district_list") for _ in range(50)))
+    results = asyncio.run(burst())
+    assert len(calls) == 1 and all(r["districtList"] for r in results)
+
+
+def test_cache_can_be_turned_off(monkeypatch):
+    monkeypatch.setenv("CITIZEN_API_CACHE", "false")
+    calls = counting_api(monkeypatch)
+    async def twice():
+        await api_client.call_api("district_list")
+        await api_client.call_api("district_list")
+    asyncio.run(twice())
+    assert len(calls) == 2

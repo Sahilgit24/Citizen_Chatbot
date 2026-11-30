@@ -7,11 +7,6 @@ Optional "note": shown with the answer when the API cannot fully answer
 that specific wording (so we never pretend it does).
 """
 
-_NO_ASSIGNED_VAN = (
-    "Garbage vehicles are not assigned to individual citizens or areas. "
-    "Finding the nearest vehicle needs vehicle coordinates, and the API document "
-    "does not yet describe the vehicle data format, so the nearest vehicle cannot be worked out."
-)
 _CITY_LEVEL_ONLY = (
     "The How to Reach API only provides general travel information for reaching the city "
     "(by road, train and air). It does not have directions to specific places or offices."
@@ -52,12 +47,11 @@ QUESTIONS = [
         "Where is the nearest garbage van?",
         "Which garbage vehicle is near me?",
         "Is there a garbage vehicle near me?",
-    ], note=_NO_ASSIGNED_VAN, note_for={
-        "Where is my garbage van?",
-        "Where is the nearest garbage van?",
-        "Which garbage vehicle is near me?",
-        "Is there a garbage vehicle near me?",
-    }),
+    ]),  # "my"/"near me" questions are sorted by distance; see garbage_vehicles_nearest
+    *_section("Garbage", "collection_history", [
+        "When was garbage last collected from my house?",
+        "Show my garbage collection history.",
+    ]),
     *_section("Toilets", "toilets", [
         "Where can I find public toilets?",
         "Show available public toilet locations.",

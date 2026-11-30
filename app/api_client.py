@@ -1,4 +1,18 @@
+"""Calls the Citizen App APIs.
+
+Built for many users at once:
+- One shared HTTP client per server process, so connections (and TLS handshakes)
+  to the API servers are reused instead of opened for every chat message.
+- Answers that rarely change are cached for a while (CACHE_SECONDS), so a
+  million citizens asking "where are the toilets" do not become a million calls
+  to the API. Citizen-specific answers (complaint status) are never cached.
+- When a cached answer expires, only one request refreshes it; the others wait
+  for that result instead of all calling the API at the same moment.
+"""
+import asyncio
+import copy
 import os
+import time
 from typing import Any
 
 import httpx
@@ -8,26 +22,118 @@ from .api_registry import BASE_URLS, APIS
 
 load_dotenv()
 
+# How long each API's answer may be reused, in seconds. 0 = never cached.
+CACHE_SECONDS = {
+    "grievance_types": 3600,
+    "district_list": 86400,
+    "zone_list": 86400,
+    "ulb_list": 86400,
+    "city_info": 86400,
+    "how_to_reach": 86400,
+    "toilets": 3600,
+    "blood_donors": 600,
+    "garbage_vehicles": 10,   # live vehicle coordinates: only seconds old
+    "grievance_status": 0,    # one citizen's own data: never shared
+}
 
-async def call_api(api_name: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+# APIs on the Grievance API host; the rest are on the Reward API host.
+GRIEVANCE_HOST = {"grievance_types", "grievance_status", "district_list", "ulb_list", "zone_list", "grievance_submit"}
+
+_cache: dict[tuple, tuple[float, Any]] = {}
+_locks: dict[tuple, asyncio.Lock] = {}
+_client: tuple[asyncio.AbstractEventLoop, httpx.AsyncClient] | None = None
+
+
+def cache_enabled() -> bool:
+    return os.getenv("CITIZEN_API_CACHE", "true").strip().lower() not in {"0", "false", "no"}
+
+
+def clear_cache() -> None:
+    _cache.clear()
+    _locks.clear()
+
+
+def _http_client() -> httpx.AsyncClient:
+    """The shared client for this event loop (one per server process)."""
+    global _client
+    loop = asyncio.get_running_loop()
+    if _client is None or _client[0] is not loop or _client[1].is_closed:
+        timeout = float(os.getenv("CITIZEN_API_TIMEOUT_SECONDS", "15"))
+        client = httpx.AsyncClient(
+            timeout=timeout,
+            limits=httpx.Limits(max_connections=100, max_keepalive_connections=20),
+        )
+        _client = (loop, client)
+    return _client[1]
+
+
+async def close_client() -> None:
+    global _client
+    if _client is not None:
+        await _client[1].aclose()
+        _client = None
+
+
+async def _fetch(api_name: str, request_params: dict[str, Any]) -> dict[str, Any]:
     api = APIS[api_name]
     base_url = (
         BASE_URLS["grievance"]
-        if api_name in {"grievance_types", "grievance_status", "district_list", "ulb_list", "zone_list"}
+        if api_name in GRIEVANCE_HOST
         else BASE_URLS["reward"]
     )
+    response = await _http_client().request(
+        api["method"],
+        f"{base_url}{api['path']}",
+        params=request_params or None,
+        headers=api["headers"],
+    )
+    response.raise_for_status()
+    return response.json()
 
-    request_params = dict(api["params"] or {})
+
+async def call_api(api_name: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    request_params = dict(APIS[api_name]["params"] or {})
     if params:
         request_params.update(params)
 
-    timeout = float(os.getenv("CITIZEN_API_TIMEOUT_SECONDS", "15"))
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.request(
-            api["method"],
-            f"{base_url}{api['path']}",
-            params=request_params or None,
-            headers=api["headers"],
-        )
-        response.raise_for_status()
-        return response.json()
+    ttl = CACHE_SECONDS.get(api_name, 0) if cache_enabled() else 0
+    if ttl <= 0:
+        return await _fetch(api_name, request_params)
+
+    key = (api_name, tuple(sorted(request_params.items())))
+    hit = _cache.get(key)
+    if hit and hit[0] > time.monotonic():
+        return copy.deepcopy(hit[1])
+    lock = _locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        hit = _cache.get(key)  # another request may have refreshed it while we waited
+        if hit and hit[0] > time.monotonic():
+            return copy.deepcopy(hit[1])
+        data = await _fetch(api_name, request_params)  # errors are raised, never cached
+        _cache[key] = (time.monotonic() + ttl, data)
+        return copy.deepcopy(data)
+
+
+async def submit_api(
+    api_name: str,
+    *,
+    form: dict[str, Any] | None = None,
+    files: dict[str, tuple[str, bytes, str]] | None = None,
+    json_body: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """POST to a submit API (register a complaint, register a blood donor).
+
+    Never cached and never retried: a retry could file the same complaint twice.
+    """
+    api = APIS[api_name]
+    base_url = BASE_URLS["grievance"] if api_name in GRIEVANCE_HOST else BASE_URLS["reward"]
+    response = await _http_client().request(
+        api["method"],
+        f"{base_url}{api['path']}",
+        data={k: "" if v is None else str(v) for k, v in (form or {}).items()} or None,
+        files=files or None,
+        json=json_body,
+        headers=api["headers"],
+    )
+    response.raise_for_status()
+    return response.json()

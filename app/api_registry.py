@@ -4,11 +4,15 @@ BASE_URLS = {
 }
 
 APIS = {
+    # API doc section 3. AppId goes in the query here, so (per the doc's integration
+    # note) no AppId header. "data" holds the vehicles with their live coordinates; the
+    # doc's captured response was empty (no vehicle out at the time), so the exact field
+    # names are pending. The chatbot accepts latitude/longitude, lat/lng and similar.
     "garbage_vehicles": {
         "method": "GET",
         "path": "/api/Citizen/Get/AllCurrentUser",
         "params": {"AppId": 1},
-        "headers": {"AppId": "1"},
+        "headers": None,
     },
     "grievance_types": {
         "method": "GET",
@@ -16,6 +20,8 @@ APIS = {
         "params": None,
         "headers": None,
     },
+    # API doc section 4.3. Caller must pass {"mobileNo": <logged-in citizen's mobile>}.
+    # The response body is not in the doc (pending backend confirmation).
     "grievance_status": {
         "method": "GET",
         "path": "/api/Grievance/checkGrievanceStatusByMobileNo",
@@ -74,5 +80,31 @@ APIS = {
         "path": "/api/Account/GetCitizenById",
         "params": None,
         "headers": {"AppId": "1"},
+    },
+    # NOT in the API document: a placeholder so "when was my garbage collected?" can be
+    # demoed with dummy data (data/dummy_api/collection_history.json). path is None until
+    # the backend team provides the real house-scan / collection-history endpoint; until
+    # then live mode replies that it is not available and calls nothing.
+    # --- Submit APIs (API doc 4.2 and 6.1). Used only by the registration flows in
+    # app/flows.py, after the citizen confirms. Never cached, never retried.
+    # multipart/form-data with an optional imageFile.
+    "grievance_submit": {
+        "method": "POST",
+        "path": "/api/Grievance/submit",
+        "params": None,
+        "headers": None,
+    },
+    # JSON body; Reward API, so the AppId header.
+    "blood_donor_registration": {
+        "method": "POST",
+        "path": "/api/SmartCitizen/BloodDonorRegistration",
+        "params": None,
+        "headers": {"AppId": "1"},
+    },
+    "collection_history": {
+        "method": "GET",
+        "path": None,
+        "params": None,
+        "headers": None,
     },
 }
